@@ -1,4 +1,5 @@
-import { createContext, ReactNode, useState } from "react";
+
+import { createContext, useState, ReactNode } from "react";
 
 interface LoaderContextType {
   isLoading: boolean;
@@ -9,15 +10,21 @@ interface LoaderContextType {
 export const LoaderContext = createContext<LoaderContextType | null>(null);
 
 export const LoaderProvider = ({ children }: { children: ReactNode }) => {
-  const [count, setCount] = useState(0);
 
-  const showLoader = () => setCount((c) => c + 1);
-  const hideLoader = () => setCount((c) => Math.max(0, c - 1));
+  const [isLoading, setIsLoading] = useState(false);
+
+  const showLoader = () => {
+    setIsLoading(true);
+  };
+
+  const hideLoader = () => {
+    setIsLoading(false);
+  };
 
   return (
     <LoaderContext.Provider
       value={{
-        isLoading: count > 0,
+        isLoading,
         showLoader,
         hideLoader,
       }}

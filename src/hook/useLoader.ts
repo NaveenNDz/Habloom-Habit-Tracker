@@ -2,9 +2,11 @@ import { LoaderContext } from "@/context/loaderContext";
 import { useContext } from "react";
 
 export const useLoader = () => {
-  const ctx = useContext(LoaderContext);
-  if (!ctx) {
+  const context = useContext(LoaderContext);
+
+  if (context === null) {
     throw new Error("useLoader must be used inside LoaderProvider");
   }
-  return ctx;
+
+  return context;
 };
