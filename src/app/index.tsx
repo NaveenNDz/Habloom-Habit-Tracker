@@ -1,34 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useAuth } from "@/hook/useAuth";
+import { Redirect } from "expo-router";
 
-export default function HomeScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Hello Expo! 👋</Text>
+export default function Index() {
+  const { user, authLoading } = useAuth();
 
-      <Text style={styles.subtitle}>
-        My React Native application is working!
-      </Text>
-    </View>
-  );
+  if (authLoading) return null;
+
+  return <Redirect href={user ? "/(tabs)/home" : "/(auth)/login"} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#000000",
-  },
-
-  subtitle: {
-    fontSize: 16,
-    color: "#666666",
-    marginTop: 10,
-  },
-});
