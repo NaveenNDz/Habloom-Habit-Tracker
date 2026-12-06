@@ -1,40 +1,58 @@
-import { useLoader } from "@/hook/useLoader";
-import { getAuthErrorMessage, login } from "@/service/authService";
-import { MaterialIcons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+
 import { useState } from "react";
+
+import { useRouter } from "expo-router";
+
+import { MaterialIcons } from "@expo/vector-icons";
+
 import {
-    KeyboardAvoidingView,
-    Platform,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { useLoader } from "@/hook/useLoader";
+
+import {
+  login,
+  getAuthErrorMessage,
+} from "@/service/authService";
+
 const LoginScreen = () => {
+
   const router = useRouter();
+
   const { showLoader, hideLoader } = useLoader();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
+
     setError("");
 
     if (!email.trim() || !password) {
-      setError("Please enter both email and password.");
+      setError("Please enter your email and password.");
       return;
     }
 
     try {
       showLoader();
+
       await login(email, password);
+
       router.replace("/(tabs)/home");
-    } catch (err) {
-      setError(getAuthErrorMessage(err));
+
+    } catch (error) {
+      setError(getAuthErrorMessage(error));
+
     } finally {
       hideLoader();
     }
@@ -42,43 +60,68 @@ const LoginScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F6F0]">
+
       <KeyboardAvoidingView
+        className="justify-center flex-1 px-6"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1 justify-center px-6"
       >
-        <View className="mb-9 items-center">
-          <View className="mb-4 h-16 w-16 items-center justify-center rounded-3xl bg-[#526B55]">
-            <MaterialIcons name="spa" size={34} color="#FFFFFF" />
+
+        {/* Logo and heading */}
+
+        <View className="items-center mb-10">
+
+          <View className="mb-5 h-20 w-20 items-center justify-center rounded-[28px] bg-[#526B55]">
+
+            <MaterialIcons
+              name="spa"
+              size={42}
+              color="white"
+            />
+
           </View>
+
           <Text className="text-4xl font-bold tracking-tight text-[#252B25]">
             Habloom
           </Text>
+
           <Text className="mt-2 text-sm text-[#858B81]">
             Grow better, one habit at a time.
           </Text>
+
         </View>
 
-        <View className="rounded-3xl border border-[#E9E9E1] bg-white p-6">
-          <Text className="mb-1 text-2xl font-bold text-[#252B25]">
+        {/* Login form */}
+
+        <View className="rounded-[30px] border border-[#E9E9E1] bg-white p-6">
+
+          <Text className="text-2xl font-bold text-[#252B25]">
             Welcome back
           </Text>
-          <Text className="mb-6 text-sm text-[#858B81]">
-            Sign in to continue your progress.
+
+          <Text className="mb-7 mt-2 text-sm text-[#858B81]">
+            Sign in to continue your journey.
           </Text>
 
+          {/* Error message */}
+
           {error ? (
-            <View className="mb-4 rounded-xl bg-red-50 p-3">
-              <Text className="text-sm text-red-700">{error}</Text>
+            <View className="p-3 mb-5 rounded-xl bg-red-50">
+              <Text className="text-sm text-red-600">
+                {error}
+              </Text>
             </View>
           ) : null}
+
+          {/* Email */}
 
           <Text className="mb-2 text-sm font-semibold text-[#526B55]">
             Email address
           </Text>
+
           <TextInput
             value={email}
             onChangeText={setEmail}
-            placeholder="you@example.com"
+            placeholder="Enter your email"
             placeholderTextColor="#A1A69D"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -86,36 +129,67 @@ const LoginScreen = () => {
             className="mb-5 rounded-2xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-4 text-[#252B25]"
           />
 
+          {/* Password */}
+
           <Text className="mb-2 text-sm font-semibold text-[#526B55]">
             Password
           </Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Enter your password"
-            placeholderTextColor="#A1A69D"
-            secureTextEntry
-            className="mb-6 rounded-2xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-4 text-[#252B25]"
-          />
+
+          <View className="mb-7 flex-row items-center rounded-2xl border border-[#E9E9E1] bg-[#FAFAF7]">
+
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Enter your password"
+              placeholderTextColor="#A1A69D"
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              className="flex-1 px-4 py-4 text-[#252B25]"
+            />
+
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              className="px-4"
+            >
+              <MaterialIcons
+                name={showPassword ? "visibility-off" : "visibility"}
+                size={22}
+                color="#858B81"
+              />
+            </TouchableOpacity>
+
+          </View>
+
+          {/* Login button */}
 
           <TouchableOpacity
             onPress={handleLogin}
+            activeOpacity={0.8}
             className="items-center rounded-2xl bg-[#526B55] py-4"
           >
-            <Text className="text-base font-semibold text-white">Sign in</Text>
+            <Text className="text-base font-bold text-white">
+              Sign in
+            </Text>
           </TouchableOpacity>
+
         </View>
+
+        {/* Register navigation */}
 
         <TouchableOpacity
           onPress={() => router.push("/(auth)/register")}
-          className="mt-7 items-center"
+          className="items-center mt-8"
         >
           <Text className="text-sm text-[#858B81]">
-            New to Habloom?{" "}
-            <Text className="font-bold text-[#526B55]">Create an account</Text>
+            Don't have an account?{" "}
+            <Text className="font-bold text-[#526B55]">
+              Create account
+            </Text>
           </Text>
         </TouchableOpacity>
+
       </KeyboardAvoidingView>
+
     </SafeAreaView>
   );
 };

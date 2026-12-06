@@ -1,10 +1,18 @@
-import { useAuth } from "@/hook/useAuth";
 import { Redirect } from "expo-router";
 
+import { useAuth } from "@/hook/useAuth";
+
 export default function Index() {
+
   const { user, authLoading } = useAuth();
 
-  if (authLoading) return null;
+  if (authLoading) {
+    return null;
+  }
 
-  return <Redirect href={user ? "/(tabs)/home" : "/(auth)/login"} />;
+  if (user) {
+    return <Redirect href="/(tabs)/home" />;
+  }
+
+  return <Redirect href="/(auth)/login" />;
 }
