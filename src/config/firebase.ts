@@ -1,11 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getApp, getApps, initializeApp } from "firebase/app";
+
+import { initializeApp, getApp, getApps } from "firebase/app";
+
 import {
-    getAuth,
-    // @ts-ignore
-    getReactNativePersistence,
-    initializeAuth,
+  initializeAuth,
+  getAuth,
+  // @ts-ignore: getReactNativePersistence exists in the RN bundle
+  getReactNativePersistence,
+  Auth,
 } from "firebase/auth";
+
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -17,28 +21,18 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-if (
-  !firebaseConfig.apiKey ||
-  !firebaseConfig.authDomain ||
-  !firebaseConfig.projectId ||
-  !firebaseConfig.appId
-) {
-  throw new Error("Firebase configuration is missing. Check your .env file.");
-}
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+let auth: Auth;
 
-let authInstance;
 try {
-  authInstance = initializeAuth(app, {
+  auth = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
   });
 } catch {
-  authInstance = getAuth(app);
+  auth = getAuth(app);
 }
 
-export const auth = authInstance;
+export { auth };
 
 export const db = getFirestore(app);
-
-export default app;
