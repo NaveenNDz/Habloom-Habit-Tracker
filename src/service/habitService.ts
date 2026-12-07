@@ -59,7 +59,7 @@ export const addHabit = async (userId: string, input: HabitInput) => {
     category: input.category,
     color: input.color,
     icon: input.icon,
-    completeddated: [],
+    completedDates: [],
     createdAt: now,
     updatedAt: now,
   };
