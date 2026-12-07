@@ -27,7 +27,7 @@ interface HabitContextType {
 
 export const HabitContext = createContext<HabitContextType | null>(null);
 
-export const habitProvider = ({ children }: { children: ReactNode }) => {
+export const HabitProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
 
   const [habits, setHabits] = useState<Habit[]>([]);
