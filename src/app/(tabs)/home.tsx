@@ -3,6 +3,7 @@ import { useHabits } from "@/hook/useHabits";
 import HabitCard from "@/component/habitCard";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useRouter, Href } from "expo-router";
+import SwipeTabScreen from "@/component/swipeTabScreen";
 
 import {
   ActivityIndicator,
@@ -18,179 +19,135 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getTodayDate } from "@/utils/streakUtils";
 
 const HomeScreen = () => {
-
   const router = useRouter();
 
   const { user } = useAuth();
 
-  const {
-    habits,
-    loading,
-    error,
-    refreshHabits,
-    completeHabit,
-  } = useHabits();
+  const { habits, loading, error, refreshHabits, completeHabit } = useHabits();
 
-  
   const today = getTodayDate();
 
   const completedCount = habits.filter((habit) =>
-    habit.completedDates.includes(today)
+    habit.completedDates.includes(today),
   ).length;
 
-  const progress = habits.length > 0
-    ? Math.round((completedCount / habits.length) * 100)
-    : 0;
+  const progress =
+    habits.length > 0 ? Math.round((completedCount / habits.length) * 100) : 0;
 
   const firstName = user?.displayName?.split(" ")[0] || "there";
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-2">
-
-
-      <View className="flex-row items-center justify-between mb-6">
-
-        <View>
-          <Text className="text-sm text-[#858B81]">
-            A fresh start,
-          </Text>
-
-          <Text className="text-2xl font-bold text-[#252B25]">
-            Hello, {firstName}
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          onPress={() => router.push("/habit/form")}
-          className="h-12 w-12 items-center justify-center rounded-2xl bg-[#526B55]"
-        >
-          <MaterialIcons name="add" size={27} color="white" />
-        </TouchableOpacity>
-
-      </View>
-
-    
-
-      <View className="mb-5 rounded-3xl bg-[#526B55] p-5">
-
-        <View className="flex-row items-center justify-between">
-
+    <SwipeTabScreen currentTab="/(tabs)/home">
+      <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-2">
+        <View className="flex-row items-center justify-between mb-6">
           <View>
-            <Text className="text-base font-semibold text-white">
-              Today's progress
-            </Text>
+            <Text className="text-sm text-[#858B81]">A fresh start,</Text>
 
-            <Text className="mt-1 text-xs text-[#E0E8DC]">
-              Small steps create lasting change.
+            <Text className="text-2xl font-bold text-[#252B25]">
+              Hello, {firstName}
             </Text>
           </View>
 
-          <Text className="text-2xl font-bold text-white">
-            {progress}%
-          </Text>
-
+          <TouchableOpacity
+            onPress={() => router.push("/habit/form")}
+            className="h-12 w-12 items-center justify-center rounded-2xl bg-[#526B55]"
+          >
+            <MaterialIcons name="add" size={27} color="white" />
+          </TouchableOpacity>
         </View>
 
-        <View className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/25">
-
-          <View
-            className="h-full bg-white rounded-full"
-            style={{ width: `${progress}%` }}
-          />
-
-        </View>
-
-        <Text className="mt-2 text-xs text-[#E0E8DC]">
-          {completedCount} of {habits.length} habits completed
-        </Text>
-
-      </View>
-
-
-      <View className="flex-row items-center justify-between mb-3">
-
-        <Text className="text-lg font-bold text-[#252B25]">
-          Your habits
-        </Text>
-
-        <Text className="text-xs text-[#858B81]">
-          {habits.length} total
-        </Text>
-
-      </View>
-
-      
-
-      {error ? (
-        <View className="p-3 mb-3 rounded-xl bg-red-50">
-          <Text className="text-sm text-red-700">{error}</Text>
-        </View>
-      ) : null}
-
-      {/* Habit list */}
-
-      {loading && habits.length === 0 ? (
-
-        <View className="items-center justify-center flex-1">
-          <ActivityIndicator size="large" color="#526B55" />
-        </View>
-
-      ) : (
-
-        <FlatList
-          data={habits}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-
-          renderItem={({ item }) => (
-            <HabitCard
-              habit={item}
-              onToggle={completeHabit}
-              onPress={(id) => router.push(`/habit/${id}` as Href)}
-            />
-          )}
-
-          refreshControl={
-            <RefreshControl
-              refreshing={loading}
-              onRefresh={refreshHabits}
-              tintColor="#526B55"
-            />
-          }
-
-          contentContainerStyle={{ paddingBottom: 25, flexGrow: 1 }}
-
-          ListEmptyComponent={
-            <View className="mt-8 items-center rounded-3xl border border-[#E9E9E1] bg-white px-7 py-10">
-
-              <View className="h-16 w-16 items-center justify-center rounded-full bg-[#EEF1E8]">
-                <MaterialIcons name="spa" size={34} color="#526B55" />
-              </View>
-
-              <Text className="mt-4 text-lg font-bold text-[#252B25]">
-                Start with one habit
+        <View className="mb-5 rounded-3xl bg-[#526B55] p-5">
+          <View className="flex-row items-center justify-between">
+            <View>
+              <Text className="text-base font-semibold text-white">
+                Today's progress
               </Text>
 
-              <Text className="mt-2 text-center text-sm leading-6 text-[#858B81]">
-                Add a small daily action and give yourself a reason to show up.
+              <Text className="mt-1 text-xs text-[#E0E8DC]">
+                Small steps create lasting change.
               </Text>
-
-              <TouchableOpacity
-                onPress={() => router.push("/habit/form")}
-                className="mt-5 rounded-2xl bg-[#526B55] px-5 py-3"
-              >
-                <Text className="font-semibold text-white">
-                  Create a habit
-                </Text>
-              </TouchableOpacity>
-
             </View>
-          }
-        />
 
-      )}
+            <Text className="text-2xl font-bold text-white">{progress}%</Text>
+          </View>
 
-    </SafeAreaView>
+          <View className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/25">
+            <View
+              className="h-full bg-white rounded-full"
+              style={{ width: `${progress}%` }}
+            />
+          </View>
+
+          <Text className="mt-2 text-xs text-[#E0E8DC]">
+            {completedCount} of {habits.length} habits completed
+          </Text>
+        </View>
+
+        <View className="flex-row items-center justify-between mb-3">
+          <Text className="text-lg font-bold text-[#252B25]">Your habits</Text>
+
+          <Text className="text-xs text-[#858B81]">{habits.length} total</Text>
+        </View>
+
+        {error ? (
+          <View className="p-3 mb-3 rounded-xl bg-red-50">
+            <Text className="text-sm text-red-700">{error}</Text>
+          </View>
+        ) : null}
+
+        {loading && habits.length === 0 ? (
+          <View className="items-center justify-center flex-1">
+            <ActivityIndicator size="large" color="#526B55" />
+          </View>
+        ) : (
+          <FlatList
+            data={habits}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <HabitCard
+                habit={item}
+                onToggle={completeHabit}
+                onPress={(id) => router.push(`/habit/${id}` as Href)}
+              />
+            )}
+            refreshControl={
+              <RefreshControl
+                refreshing={loading}
+                onRefresh={refreshHabits}
+                tintColor="#526B55"
+              />
+            }
+            contentContainerStyle={{ paddingBottom: 25, flexGrow: 1 }}
+            ListEmptyComponent={
+              <View className="mt-8 items-center rounded-3xl border border-[#E9E9E1] bg-white px-7 py-10">
+                <View className="h-16 w-16 items-center justify-center rounded-full bg-[#EEF1E8]">
+                  <MaterialIcons name="spa" size={34} color="#526B55" />
+                </View>
+
+                <Text className="mt-4 text-lg font-bold text-[#252B25]">
+                  Start with one habit
+                </Text>
+
+                <Text className="mt-2 text-center text-sm leading-6 text-[#858B81]">
+                  Add a small daily action and give yourself a reason to show
+                  up.
+                </Text>
+
+                <TouchableOpacity
+                  onPress={() => router.push("/habit/form")}
+                  className="mt-5 rounded-2xl bg-[#526B55] px-5 py-3"
+                >
+                  <Text className="font-semibold text-white">
+                    Create a habit
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            }
+          />
+        )}
+      </SafeAreaView>
+    </SwipeTabScreen>
   );
 };
 

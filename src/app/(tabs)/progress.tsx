@@ -8,195 +8,185 @@ import {
 import { MaterialIcons } from "@expo/vector-icons";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import SwipeTabScreen from "@/component/swipeTabScreen";
 
 const ProgressScreen = () => {
+  const { habits } = useHabits();
 
-    const { habits } = useHabits();
+  const last7Days = getLast7Days();
 
-    const last7Days = getLast7Days();
+  const totalCheckIns = habits.reduce(
+    (total, habits) => total + new Set(habits.completedDates).size,
+    0,
+  );
 
-    const totalCheckIns = habits.reduce(
-        (total, habits) => 
-            total + new Set(habits.completedDates).size,
-        0
-    );
+  const bestStreak = habits.reduce(
+    (maximum, habit) =>
+      Math.max(maximum, calculateBestStreak(habit.completedDates)),
+    0,
+  );
 
-    const bestStreak = habits.reduce(
-        (maximum, habit) =>
-            Math.max(
-                maximum,
-                calculateBestStreak(habit.completedDates)
-            ),
-            0
-    );
+  return (
+    <SwipeTabScreen currentTab="/(tabs)/progress">
+      <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
+        <Text className="mb-1 text-2xl font-bold text-[#252B25]">
+          Your Progress
+        </Text>
 
-     return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
-      <Text className="mb-1 text-2xl font-bold text-[#252B25]">
-        Your Progress
-      </Text>
+        <Text className="mb-5 text-sm text-[#858B81]">
+          Keep building better habits every day.
+        </Text>
 
-      <Text className="mb-5 text-sm text-[#858B81]">
-        Keep building better habits every day.
-      </Text>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 24 }}
+        >
+          <View className="flex-row gap-3 mb-5">
+            <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
+              <MaterialIcons
+                name="local-fire-department"
+                size={26}
+                color="#C18A45"
+              />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
-      >
-        
-        <View className="flex-row gap-3 mb-5">
+              <Text className="mt-3 text-2xl font-bold text-[#252B25]">
+                {bestStreak}
+              </Text>
 
-          <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
-            <MaterialIcons
-              name="local-fire-department"
-              size={26}
-              color="#C18A45"
-            />
+              <Text className="mt-1 text-xs text-[#858B81]">
+                Best streak (days)
+              </Text>
+            </View>
 
-            <Text className="mt-3 text-2xl font-bold text-[#252B25]">
-              {bestStreak}
-            </Text>
+            <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
+              <MaterialIcons
+                name="check-circle-outline"
+                size={26}
+                color="#526B55"
+              />
 
-            <Text className="mt-1 text-xs text-[#858B81]">
-              Best streak (days)
-            </Text>
+              <Text className="mt-3 text-2xl font-bold text-[#252B25]">
+                {totalCheckIns}
+              </Text>
+
+              <Text className="mt-1 text-xs text-[#858B81]">
+                Total check-ins
+              </Text>
+            </View>
           </View>
 
-          <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
-            <MaterialIcons
-              name="check-circle-outline"
-              size={26}
-              color="#526B55"
-            />
-
-            <Text className="mt-3 text-2xl font-bold text-[#252B25]">
-              {totalCheckIns}
+          <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-5">
+            <Text className="text-base font-bold text-[#252B25]">
+              Weekly consistency
             </Text>
 
-            <Text className="mt-1 text-xs text-[#858B81]">
-              Total check-ins
+            <Text className="mb-5 mt-1 text-xs text-[#858B81]">
+              Percentage of your habits completed each day.
             </Text>
+
+            {habits.length === 0 ? (
+              <Text className="py-8 text-center text-sm text-[#858B81]">
+                Create your first habit to see your weekly progress.
+              </Text>
+            ) : (
+              <View className="flex-row justify-between">
+                {last7Days.map((day) => {
+                  const completedCount = habits.filter((habit) =>
+                    habit.completedDates.includes(day.key),
+                  ).length;
+
+                  const percentage = Math.round(
+                    (completedCount / habits.length) * 100,
+                  );
+
+                  return (
+                    <View key={day.key} className="items-center">
+                      <Text className="mb-2 text-[10px] font-medium text-[#858B81]">
+                        {percentage}%
+                      </Text>
+
+                      <View className="h-24 w-7 justify-end overflow-hidden rounded-full bg-[#EEF1E8]">
+                        <View
+                          className="w-full rounded-full bg-[#789477]"
+                          style={{
+                            height: `${percentage}%`,
+                          }}
+                        />
+                      </View>
+
+                      <Text
+                        className={`mt-2 text-xs ${
+                          day.isToday
+                            ? "font-bold text-[#526B55]"
+                            : "text-[#858B81]"
+                        }`}
+                      >
+                        {day.label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
           </View>
-        </View>
 
-
-        <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-5">
-          <Text className="text-base font-bold text-[#252B25]">
-            Weekly consistency
-          </Text>
-
-          <Text className="mb-5 mt-1 text-xs text-[#858B81]">
-            Percentage of your habits completed each day.
+          <Text className="mb-3 text-base font-bold text-[#252B25]">
+            Habit streaks
           </Text>
 
           {habits.length === 0 ? (
-            <Text className="py-8 text-center text-sm text-[#858B81]">
-              Create your first habit to see your weekly progress.
-            </Text>
+            <View className="rounded-3xl border border-[#E9E9E1] bg-white p-6">
+              <MaterialIcons
+                name="trending-up"
+                size={32}
+                color="#789477"
+                style={{ alignSelf: "center" }}
+              />
+
+              <Text className="mt-3 text-center text-sm text-[#858B81]">
+                Your habit streaks will appear here once you create habits.
+              </Text>
+            </View>
           ) : (
-            <View className="flex-row justify-between">
-              {last7Days.map((day) => {
-                const completedCount = habits.filter((habit) =>
-                  habit.completedDates.includes(day.key)
-                ).length;
+            habits.map((habit) => {
+              const currentStreak = calculateCurrentStreak(
+                habit.completedDates,
+              );
 
-                const percentage = Math.round(
-                  (completedCount / habits.length) * 100
-                );
-
-                return (
-                  <View
-                    key={day.key}
-                    className="items-center"
-                  >
-                    <Text className="mb-2 text-[10px] font-medium text-[#858B81]">
-                      {percentage}%
+              return (
+                <View
+                  key={habit.id}
+                  className="mb-3 flex-row items-center justify-between rounded-2xl border border-[#E9E9E1] bg-white p-4"
+                >
+                  <View className="flex-1">
+                    <Text className="font-semibold text-[#252B25]">
+                      {habit.title}
                     </Text>
 
-                    <View className="h-24 w-7 justify-end overflow-hidden rounded-full bg-[#EEF1E8]">
-                      <View
-                        className="w-full rounded-full bg-[#789477]"
-                        style={{
-                          height: `${percentage}%`,
-                        }}
-                      />
-                    </View>
-
-                    <Text
-                      className={`mt-2 text-xs ${
-                        day.isToday
-                          ? "font-bold text-[#526B55]"
-                          : "text-[#858B81]"
-                      }`}
-                    >
-                      {day.label}
+                    <Text className="mt-1 text-xs text-[#858B81]">
+                      {habit.category}
                     </Text>
                   </View>
-                );
-              })}
-            </View>
+
+                  <View className="flex-row items-center gap-1">
+                    <MaterialIcons
+                      name="local-fire-department"
+                      size={18}
+                      color="#C18A45"
+                    />
+
+                    <Text className="font-bold text-[#526B55]">
+                      {currentStreak} days
+                    </Text>
+                  </View>
+                </View>
+              );
+            })
           )}
-        </View>
-
-
-        <Text className="mb-3 text-base font-bold text-[#252B25]">
-          Habit streaks
-        </Text>
-
-        {habits.length === 0 ? (
-          <View className="rounded-3xl border border-[#E9E9E1] bg-white p-6">
-            <MaterialIcons
-              name="trending-up"
-              size={32}
-              color="#789477"
-              style={{ alignSelf: "center" }}
-            />
-
-            <Text className="mt-3 text-center text-sm text-[#858B81]">
-              Your habit streaks will appear here once you create habits.
-            </Text>
-          </View>
-        ) : (
-          habits.map((habit) => {
-            const currentStreak = calculateCurrentStreak(
-              habit.completedDates
-            );
-
-            return (
-              <View
-                key={habit.id}
-                className="mb-3 flex-row items-center justify-between rounded-2xl border border-[#E9E9E1] bg-white p-4"
-              >
-                <View className="flex-1">
-                  <Text className="font-semibold text-[#252B25]">
-                    {habit.title}
-                  </Text>
-
-                  <Text className="mt-1 text-xs text-[#858B81]">
-                    {habit.category}
-                  </Text>
-                </View>
-
-                <View className="flex-row items-center gap-1">
-                  <MaterialIcons
-                    name="local-fire-department"
-                    size={18}
-                    color="#C18A45"
-                  />
-
-                  <Text className="font-bold text-[#526B55]">
-                    {currentStreak} days
-                  </Text>
-                </View>
-              </View>
-            );
-          })
-        )}
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </SwipeTabScreen>
   );
-}
+};
 
 export default ProgressScreen;
