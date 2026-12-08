@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useHabits } from "@/hook/useHabits";
 import { MaterialIcons } from "@expo/vector-icons";
@@ -12,7 +12,8 @@ import {
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import { Switch } from "react-native";
+import { isValidReminderTime } from "@/service/notificationService";
 
 const categories = [
   { name: "Health", color: "#D97865", icon: "favorite" },
@@ -23,68 +24,83 @@ const categories = [
 ];
 
 const HabitFormScreen = () => {
+  const router = useRouter();
 
-    const router = useRouter();
+  const { id } = useLocalSearchParams<{ id?: string }>();
 
-    const { id } = useLocalSearchParams<{ id?: string}>();
-
-     const { habits, createHabit, editHabit } = useHabits();
+  const { habits, createHabit, editHabit } = useHabits();
 
   const existingHabit = habits.find((habit) => habit.id === id);
 
   const [title, setTitle] = useState(existingHabit?.title || "");
-  const [description, setDescription] = useState(existingHabit?.description || "");
+  const [description, setDescription] = useState(
+    existingHabit?.description || "",
+  );
   const [category, setCategory] = useState(existingHabit?.category || "Health");
   const [saving, setSaving] = useState(false);
+  const [enableReminder, setEnableReminder] = useState(false);
+  const [reminderTime, setReminderTime] = useState("08:00");
 
-  const selectedCategory = categories.find(
-    (item) => item.name === category
-  ) || categories[0];
+  useEffect(() => {
+    if (existingHabit) {
+      setTitle(existingHabit.title);
+      setDescription(existingHabit.description);
+      setCategory(existingHabit.category);
+      setEnableReminder(Boolean(existingHabit.reminderTime));
+      setReminderTime(existingHabit.reminderTime || "08:00");
+    }
+  }, [existingHabit]);
+
+  const selectedCategory =
+    categories.find((item) => item.name === category) || categories[0];
 
   const handleSave = async () => {
-
-    if(!title.trim()){
-        Alert.alert("Missing title", "Please enter a habit name");
-        return;
+    if (!title.trim()) {
+      Alert.alert("Missing title", "Please enter a habit name");
+      return;
     }
 
-    if(id && !existingHabit){
-        Alert.alert("Habit not found", "Please go back and try again.");
-        return;
+    if (id && !existingHabit) {
+      Alert.alert("Habit not found", "Please go back and try again.");
+      return;
+    }
+
+    if (enableReminder && !isValidReminderTime(reminderTime)) {
+      Alert.alert("Invalid time", "Enter a valid time, for example 08:30.");
+      return;
     }
 
     const habitData = {
-        title,
-        description,
-        category,
-        color: selectedCategory.color,
-        icon: selectedCategory.icon,
+      title,
+      description,
+      category,
+      color: selectedCategory.color,
+      icon: selectedCategory.icon,
+      reminderTime: enableReminder ? reminderTime : null,
     };
 
-    try{
-        setSaving(true);
+    try {
+      setSaving(true);
 
-        if(id && existingHabit){
-            await editHabit(id, habitData);
-        } else {
-            await createHabit(habitData);
-        }
+      if (id && existingHabit) {
+        await editHabit(id, habitData);
+      } else {
+        await createHabit(habitData);
+      }
 
-        router.back();
-    }catch(error){
-        Alert.alert("Error", "Unable to save your habit");
-    }finally{
-        setSaving(false);
+      router.back();
+    } catch (error) {
+      Alert.alert("Error", "Unable to save your habit");
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F6F0]">
-
       {/* Header */}
 
       <View className="flex-row items-center justify-between px-5 py-3">
-
         <TouchableOpacity
           onPress={() => router.back()}
           className="items-center justify-center w-10 h-10 bg-white rounded-full"
@@ -97,7 +113,6 @@ const HabitFormScreen = () => {
         </Text>
 
         <View className="w-10" />
-
       </View>
 
       <ScrollView
@@ -105,7 +120,6 @@ const HabitFormScreen = () => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-
         {/* Habit name */}
 
         <Text className="mb-2 text-sm font-semibold text-[#526B55]">
@@ -145,9 +159,7 @@ const HabitFormScreen = () => {
         </Text>
 
         <View className="flex-row flex-wrap mb-7">
-
           {categories.map((item) => {
-
             const selected = category === item.name;
 
             return (
@@ -160,7 +172,6 @@ const HabitFormScreen = () => {
                     : "border-[#E9E9E1] bg-white"
                 }`}
               >
-
                 <MaterialIcons
                   name={item.icon as keyof typeof MaterialIcons.glyphMap}
                   size={18}
@@ -170,11 +181,65 @@ const HabitFormScreen = () => {
                 <Text className="ml-2 text-sm font-medium text-[#252B25]">
                   {item.name}
                 </Text>
-
               </TouchableOpacity>
             );
           })}
+        </View>
 
+        <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-4">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center flex-1">
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-[#EEF1E8]">
+                <MaterialIcons
+                  name="notifications-none"
+                  size={22}
+                  color="#526B55"
+                />
+              </View>
+
+              <View className="flex-1 ml-3">
+                <Text className="font-semibold text-[#252B25]">
+                  Daily reminder
+                </Text>
+
+                <Text className="mt-1 text-xs text-[#858B81]">
+                  Get reminded every day.
+                </Text>
+              </View>
+            </View>
+
+            <Switch
+              value={enableReminder}
+              onValueChange={setEnableReminder}
+              trackColor={{
+                false: "#D9DED5",
+                true: "#A5B69C",
+              }}
+              thumbColor={enableReminder ? "#526B55" : "#FFFFFF"}
+            />
+          </View>
+
+          {enableReminder && (
+            <View className="mt-4">
+              <Text className="mb-2 text-xs font-medium text-[#858B81]">
+                Reminder time (24-hour format)
+              </Text>
+
+              <TextInput
+                value={reminderTime}
+                onChangeText={setReminderTime}
+                placeholder="08:00"
+                placeholderTextColor="#A1A69D"
+                keyboardType="numbers-and-punctuation"
+                maxLength={5}
+                className="rounded-xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-3 text-[#252B25]"
+              />
+
+              <Text className="mt-2 text-xs text-[#858B81]">
+                Example: 08:30 means 8:30 AM.
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Save button */}
@@ -185,16 +250,10 @@ const HabitFormScreen = () => {
           className="mb-10 items-center rounded-2xl bg-[#526B55] py-4"
         >
           <Text className="font-bold text-white">
-            {saving
-              ? "Please wait..."
-              : id
-                ? "Update habit"
-                : "Create habit"}
+            {saving ? "Please wait..." : id ? "Update habit" : "Create habit"}
           </Text>
         </TouchableOpacity>
-
       </ScrollView>
-
     </SafeAreaView>
   );
 };
