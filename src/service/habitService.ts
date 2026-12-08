@@ -24,6 +24,8 @@ export interface Habit {
   completedDates: string[];
   createdAt: number;
   updatedAt: number;
+  reminderTime: string | null;
+  notificationId: string | null;
 }
 
 export interface HabitInput {
