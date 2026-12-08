@@ -16,7 +16,10 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { getTodayDate } from "@/utils/streakUtils";
+import {
+  getTodayDate,
+  isHabitScheduledOnDate,
+} from "@/utils/streakUtils";
 
 const HomeScreen = () => {
   const router = useRouter();
@@ -27,12 +30,18 @@ const HomeScreen = () => {
 
   const today = getTodayDate();
 
-  const completedCount = habits.filter((habit) =>
-    habit.completedDates.includes(today),
+  const todayHabits = habits.filter((habit) =>
+    isHabitScheduledOnDate(habit.days),
+  );
+
+  const completedCount = todayHabits.filter((habit) =>
+    (habit.completedDates || []).includes(today),
   ).length;
 
   const progress =
-    habits.length > 0 ? Math.round((completedCount / habits.length) * 100) : 0;
+    todayHabits.length > 0
+      ? Math.round((completedCount / todayHabits.length) * 100)
+      : 0;
 
   const firstName = user?.displayName?.split(" ")[0] || "there";
 
@@ -68,7 +77,9 @@ const HomeScreen = () => {
               </Text>
             </View>
 
-            <Text className="text-2xl font-bold text-white">{progress}%</Text>
+            <Text className="text-2xl font-bold text-white">
+              {progress}%
+            </Text>
           </View>
 
           <View className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/25">
@@ -79,14 +90,18 @@ const HomeScreen = () => {
           </View>
 
           <Text className="mt-2 text-xs text-[#E0E8DC]">
-            {completedCount} of {habits.length} habits completed
+            {completedCount} of {todayHabits.length} habits completed
           </Text>
         </View>
 
         <View className="flex-row items-center justify-between mb-3">
-          <Text className="text-lg font-bold text-[#252B25]">Your habits</Text>
+          <Text className="text-lg font-bold text-[#252B25]">
+            Today's habits
+          </Text>
 
-          <Text className="text-xs text-[#858B81]">{habits.length} total</Text>
+          <Text className="text-xs text-[#858B81]">
+            {todayHabits.length} scheduled
+          </Text>
         </View>
 
         {error ? (
@@ -101,7 +116,7 @@ const HomeScreen = () => {
           </View>
         ) : (
           <FlatList
-            data={habits}
+            data={todayHabits}
             keyExtractor={(item) => item.id}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => (
@@ -118,30 +133,42 @@ const HomeScreen = () => {
                 tintColor="#526B55"
               />
             }
-            contentContainerStyle={{ paddingBottom: 25, flexGrow: 1 }}
+            contentContainerStyle={{
+              paddingBottom: 25,
+              flexGrow: 1,
+            }}
             ListEmptyComponent={
               <View className="mt-8 items-center rounded-3xl border border-[#E9E9E1] bg-white px-7 py-10">
                 <View className="h-16 w-16 items-center justify-center rounded-full bg-[#EEF1E8]">
-                  <MaterialIcons name="spa" size={34} color="#526B55" />
+                  <MaterialIcons
+                    name="spa"
+                    size={34}
+                    color="#526B55"
+                  />
                 </View>
 
                 <Text className="mt-4 text-lg font-bold text-[#252B25]">
-                  Start with one habit
+                  {habits.length === 0
+                    ? "Start with one habit"
+                    : "No habits scheduled today"}
                 </Text>
 
                 <Text className="mt-2 text-center text-sm leading-6 text-[#858B81]">
-                  Add a small daily action and give yourself a reason to show
-                  up.
+                  {habits.length === 0
+                    ? "Add a small daily action and give yourself a reason to show up."
+                    : "Enjoy your free day. Your next scheduled habits will appear here."}
                 </Text>
 
-                <TouchableOpacity
-                  onPress={() => router.push("/habit/form")}
-                  className="mt-5 rounded-2xl bg-[#526B55] px-5 py-3"
-                >
-                  <Text className="font-semibold text-white">
-                    Create a habit
-                  </Text>
-                </TouchableOpacity>
+                {habits.length === 0 ? (
+                  <TouchableOpacity
+                    onPress={() => router.push("/habit/form")}
+                    className="mt-5 rounded-2xl bg-[#526B55] px-5 py-3"
+                  >
+                    <Text className="font-semibold text-white">
+                      Create a habit
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
               </View>
             }
           />

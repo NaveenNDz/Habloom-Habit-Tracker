@@ -1,5 +1,27 @@
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+export const isHabitScheduledOnDate = (
+  days: string[] | undefined,
+  date: Date = new Date(),
+): boolean => {
+  if (days === undefined) {
+    return true;
+  }
+
+  const weekday = WEEKDAYS[date.getDay()];
+
+  return days.includes(weekday);
+};
 
 export const getDateKey = (date: Date = new Date()): string => {
   const year = date.getFullYear();
@@ -9,13 +31,11 @@ export const getDateKey = (date: Date = new Date()): string => {
   return `${year}-${month}-${day}`;
 };
 
-
 const shiftDays = (date: Date, amount: number): Date => {
   const newDate = new Date(date);
   newDate.setDate(newDate.getDate() + amount);
   return newDate;
 };
-
 
 export const getLast7Days = () => {
   const today = new Date();
@@ -32,10 +52,7 @@ export const getLast7Days = () => {
   });
 };
 
-
-export const calculateCurrentStreak = (
-  completedDates: string[]
-): number => {
+export const calculateCurrentStreak = (completedDates: string[]): number => {
   if (!completedDates || completedDates.length === 0) {
     return 0;
   }
@@ -44,7 +61,6 @@ export const calculateCurrentStreak = (
   const today = new Date();
   const todayKey = getDateKey(today);
   const yesterdayKey = getDateKey(shiftDays(today, -1));
-
 
   let currentDate: Date | null = completedSet.has(todayKey)
     ? today
@@ -66,10 +82,7 @@ export const calculateCurrentStreak = (
   return streak;
 };
 
-
-export const calculateBestStreak = (
-  completedDates: string[]
-): number => {
+export const calculateBestStreak = (completedDates: string[]): number => {
   if (!completedDates || completedDates.length === 0) {
     return 0;
   }
@@ -87,12 +100,12 @@ export const calculateBestStreak = (
       (Date.UTC(
         currentDate.getFullYear(),
         currentDate.getMonth(),
-        currentDate.getDate()
+        currentDate.getDate(),
       ) -
         Date.UTC(
           previousDate.getFullYear(),
           previousDate.getMonth(),
-          previousDate.getDate()
+          previousDate.getDate(),
         )) /
       (1000 * 60 * 60 * 24);
 
