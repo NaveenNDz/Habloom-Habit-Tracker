@@ -35,6 +35,7 @@ export interface HabitInput {
   color: string;
   icon: string;
   reminderTime?: string;
+  notificationId?: string | null;
 }
 
 const habitCollection = collection(db, "habits");
