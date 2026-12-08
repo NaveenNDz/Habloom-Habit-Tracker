@@ -52,7 +52,10 @@ export const getLast7Days = () => {
   });
 };
 
-export const calculateCurrentStreak = (completedDates: string[]): number => {
+export const calculateCurrentStreak = (
+  completedDates: string[],
+  days?: string[],
+): number => {
   if (!completedDates || completedDates.length === 0) {
     return 0;
   }
@@ -60,65 +63,66 @@ export const calculateCurrentStreak = (completedDates: string[]): number => {
   const completedSet = new Set(completedDates);
   const today = new Date();
   const todayKey = getDateKey(today);
-  const yesterdayKey = getDateKey(shiftDays(today, -1));
 
-  let currentDate: Date | null = completedSet.has(todayKey)
-    ? today
-    : completedSet.has(yesterdayKey)
-      ? shiftDays(today, -1)
-      : null;
+  let currentDate = today;
 
-  if (!currentDate) {
-    return 0;
+  if (isHabitScheduledOnDate(days, today) && !completedSet.has(todayKey)) {
+    currentDate = shiftDays(today, -1);
   }
 
+  const earliestDate = [...completedDates].sort()[0];
   let streak = 0;
 
-  while (completedSet.has(getDateKey(currentDate))) {
-    streak++;
+  while (getDateKey(currentDate) >= earliestDate) {
+    if (isHabitScheduledOnDate(days, currentDate)) {
+      const dateKey = getDateKey(currentDate);
+
+      if (!completedSet.has(dateKey)) {
+        break;
+      }
+
+      streak++;
+    }
     currentDate = shiftDays(currentDate, -1);
   }
 
   return streak;
 };
 
-export const calculateBestStreak = (completedDates: string[]): number => {
-  if (!completedDates || completedDates.length === 0) {
+export const calculateBestStreak = (
+  completedDates: string[],
+  days?: string[],
+): number => {
+  if(!completedDates || completedDates.length === 0){
     return 0;
   }
 
-  const uniqueDates = Array.from(new Set(completedDates)).sort();
+  const completedSet = new Set(completedDates);
+  const sortedDates = [...completedSet].sort();
 
-  let bestStreak = 1;
-  let currentStreak = 1;
+  const firstDate = new Date(`${sortedDates[0]}T00:00:00`);
+  const lastDate = new Date(`${sortedDates[sortedDates.length - 1]}T00:00:00`,)
 
-  for (let i = 1; i < uniqueDates.length; i++) {
-    const previousDate = new Date(`${uniqueDates[i - 1]}T00:00:00`);
-    const currentDate = new Date(`${uniqueDates[i]}T00:00:00`);
+  let currentStreak = 0;
+  let bestStreak = 0;
+  let currentDate = firstDate;
 
-    const difference =
-      (Date.UTC(
-        currentDate.getFullYear(),
-        currentDate.getMonth(),
-        currentDate.getDate(),
-      ) -
-        Date.UTC(
-          previousDate.getFullYear(),
-          previousDate.getMonth(),
-          previousDate.getDate(),
-        )) /
-      (1000 * 60 * 60 * 24);
+  while(getDateKey(currentDate) <= getDateKey(lastDate)){
+    if(isHabitScheduledOnDate(days, currentDate)){
+      const dateKey = getDateKey(currentDate);
 
-    if (difference === 1) {
-      currentStreak++;
-      bestStreak = Math.max(bestStreak, currentStreak);
-    } else {
-      currentStreak = 1;
+      if(completedSet.has(dateKey)){
+        currentStreak++;
+        bestStreak = Math.max(bestStreak, currentStreak);
+      }else{
+        currentStreak = 0;
+      }
     }
-  }
 
+    currentDate = shiftDays(currentDate, 1);
+  }
   return bestStreak;
-};
+}
 
 export const getTodayDate = () => {
   const today = new Date();

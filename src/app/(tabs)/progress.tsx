@@ -3,6 +3,7 @@ import {
   calculateBestStreak,
   calculateCurrentStreak,
   getLast7Days,
+  isHabitScheduledOnDate,
 } from "@/utils/streakUtils";
 
 import { MaterialIcons } from "@expo/vector-icons";
@@ -16,13 +17,16 @@ const ProgressScreen = () => {
   const last7Days = getLast7Days();
 
   const totalCheckIns = habits.reduce(
-    (total, habits) => total + new Set(habits.completedDates).size,
+    (total, habit) => total + new Set(habit.completedDates || []).size,
     0,
   );
 
   const bestStreak = habits.reduce(
     (maximum, habit) =>
-      Math.max(maximum, calculateBestStreak(habit.completedDates)),
+      Math.max(
+        maximum,
+        calculateBestStreak(habit.completedDates || [], habit.days),
+      ),
     0,
   );
 
@@ -54,7 +58,7 @@ const ProgressScreen = () => {
               </Text>
 
               <Text className="mt-1 text-xs text-[#858B81]">
-                Best streak (days)
+                Best streak (scheduled days)
               </Text>
             </View>
 
@@ -81,7 +85,7 @@ const ProgressScreen = () => {
             </Text>
 
             <Text className="mb-5 mt-1 text-xs text-[#858B81]">
-              Percentage of your habits completed each day.
+              Completion percentage based on habits scheduled each day.
             </Text>
 
             {habits.length === 0 ? (
@@ -91,27 +95,36 @@ const ProgressScreen = () => {
             ) : (
               <View className="flex-row justify-between">
                 {last7Days.map((day) => {
-                  const completedCount = habits.filter((habit) =>
-                    habit.completedDates.includes(day.key),
+                  const date = new Date(`${day.key}T00:00:00`);
+
+                  const scheduledHabits = habits.filter((habit) =>
+                    isHabitScheduledOnDate(habit.days, date),
+                  );
+
+                  const completedCount = scheduledHabits.filter((habit) =>
+                    (habit.completedDates || []).includes(day.key),
                   ).length;
 
-                  const percentage = Math.round(
-                    (completedCount / habits.length) * 100,
-                  );
+                  const percentage =
+                    scheduledHabits.length > 0
+                      ? Math.round(
+                          (completedCount / scheduledHabits.length) * 100,
+                        )
+                      : null;
 
                   return (
                     <View key={day.key} className="items-center">
                       <Text className="mb-2 text-[10px] font-medium text-[#858B81]">
-                        {percentage}%
+                        {percentage === null ? "—" : `${percentage}%`}
                       </Text>
 
                       <View className="h-24 w-7 justify-end overflow-hidden rounded-full bg-[#EEF1E8]">
-                        <View
-                          className="w-full rounded-full bg-[#789477]"
-                          style={{
-                            height: `${percentage}%`,
-                          }}
-                        />
+                        {percentage !== null && (
+                          <View
+                            className="w-full rounded-full bg-[#789477]"
+                            style={{ height: `${percentage}%` }}
+                          />
+                        )}
                       </View>
 
                       <Text
@@ -150,7 +163,8 @@ const ProgressScreen = () => {
           ) : (
             habits.map((habit) => {
               const currentStreak = calculateCurrentStreak(
-                habit.completedDates,
+                habit.completedDates || [],
+                habit.days,
               );
 
               return (
