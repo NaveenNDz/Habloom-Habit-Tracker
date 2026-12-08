@@ -34,7 +34,7 @@ export interface HabitInput {
   category: string;
   color: string;
   icon: string;
-  reminderTime?: string;
+  reminderTime?: string | null;
   notificationId?: string | null;
 }
 
@@ -56,8 +56,8 @@ export const getHabits = async (userId: string) => {
 export const addHabit = async (
   userId: string,
   input: HabitInput,
-  notificationId?: string | null,
-) => {
+  notificationId: string | null = null,
+): Promise<Habit> => {
   const now = Date.now();
 
   const habit = {
@@ -84,16 +84,23 @@ export const addHabit = async (
 
 export const updateHabit = async (
   habitId: string,
-  input: HabitInput,
-  notificationId?: string | null,
-) => {
+  updates: Partial<HabitInput> & {
+    notificationId?: string | null;
+  },
+): Promise<void> => {
   await updateDoc(doc(db, "habits", habitId), {
-    ...input,
-    title: input.title.trim(),
-    description: input.description.trim(),
+    ...updates,
+    ...(updates.title !== undefined && {
+      title: updates.title.trim(),
+    }),
+    ...(updates.description !== undefined && {
+      description: updates.description.trim(),
+    }),
     updatedAt: Date.now(),
-    reminderTime: input.reminderTime || null,
-    notificationId: notificationId || null,
+    ...(updates.reminderTime !== undefined && {
+      reminderTime: updates.reminderTime || null,
+    }),
+    notificationId: updates.notificationId ?? null,
   });
 };
 
