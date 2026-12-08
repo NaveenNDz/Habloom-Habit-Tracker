@@ -22,10 +22,10 @@ export interface Habit {
   color: string;
   icon: string;
   completedDates: string[];
-  createdAt: number;
-  updatedAt: number;
   reminderTime: string | null;
   notificationId: string | null;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface HabitInput {
@@ -34,6 +34,7 @@ export interface HabitInput {
   category: string;
   color: string;
   icon: string;
+  reminderTime?: string;
 }
 
 const habitCollection = collection(db, "habits");
@@ -51,7 +52,11 @@ export const getHabits = async (userId: string) => {
   return habits.sort((a, b) => b.createdAt - a.createdAt);
 };
 
-export const addHabit = async (userId: string, input: HabitInput) => {
+export const addHabit = async (
+  userId: string,
+  input: HabitInput,
+  notificationId?: string | null,
+) => {
   const now = Date.now();
 
   const habit = {
@@ -64,6 +69,8 @@ export const addHabit = async (userId: string, input: HabitInput) => {
     completedDates: [],
     createdAt: now,
     updatedAt: now,
+    reminderTime: input.reminderTime || null,
+    notificationId: notificationId || null,
   };
 
   const result = await addDoc(habitCollection, habit);
@@ -74,12 +81,18 @@ export const addHabit = async (userId: string, input: HabitInput) => {
   };
 };
 
-export const updateHabit = async (habitId: string, input: HabitInput) => {
+export const updateHabit = async (
+  habitId: string,
+  input: HabitInput,
+  notificationId?: string | null,
+) => {
   await updateDoc(doc(db, "habits", habitId), {
     ...input,
     title: input.title.trim(),
     description: input.description.trim(),
     updatedAt: Date.now(),
+    reminderTime: input.reminderTime || null,
+    notificationId: notificationId || null,
   });
 };
 
