@@ -11,6 +11,16 @@ Notifications.setNotificationHandler({
   }),
 });
 
+const WEEKDAY_NUMBERS: Record<string, number> = {
+  Sunday: 1,
+  Monday: 2,
+  Tuesday: 3,
+  Wednesday: 4,
+  Thursday: 5,
+  Friday: 6,
+  Saturday: 7,
+};
+
 export const isValidReminderTime = (time: string): boolean => {
   return /^([01]\d|2[0-3]):([0-5]\d)$/.test(time);
 };
@@ -19,13 +29,20 @@ export const scheduleHabitReminder = async (
   habitId: string,
   habitTitle: string,
   reminderTime: string,
-): Promise<string | null> => {
-  if (Platform.OS === "web" || !isValidReminderTime(reminderTime)) {
-    return null;
+  days: string[],
+): Promise<string[]> => {
+  if (
+    Platform.OS === "web" ||
+    !isValidReminderTime(reminderTime) ||
+    !days ||
+    days.length === 0
+  ) {
+    return [];
   }
 
+  let notificationIds: string[] = [];
+
   try {
-    // Request notification permission
     const permission = await Notifications.getPermissionsAsync();
 
     let status = permission.status;
@@ -37,46 +54,71 @@ export const scheduleHabitReminder = async (
 
     if (status !== "granted") {
       console.log("Notification permission denied");
-      return null;
+      return [];
     }
 
     const [hour, minute] = reminderTime.split(":").map(Number);
 
-    // Schedule a daily local notification
-    const notificationId = await Notifications.scheduleNotificationAsync({
-      content: {
-        title: "Habloom reminder",
-        body: `Time for: ${habitTitle}`,
-        sound: "default",
-        data: { habitId },
-      },
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour,
-        minute,
-      },
-    });
+   
+    const weekdayNumbers = [
+      ...new Set(
+        days
+          .map((day) => WEEKDAY_NUMBERS[day])
+          .filter((day): day is number => day !== undefined),
+      ),
+    ];
 
-    console.log("Notification scheduled:", notificationId);
+  
+    for (const weekday of weekdayNumbers) {
+      const notificationId =
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: "Habloom reminder",
+            body: `Time for: ${habitTitle}`,
+            sound: "default",
+            data: { habitId },
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+            weekday,
+            hour,
+            minute,
+          },
+        });
 
-    return notificationId;
+      notificationIds.push(notificationId);
+    }
+
+    console.log("Notifications scheduled:", notificationIds);
+
+    return notificationIds;
   } catch (error) {
     console.log("Notification scheduling failed:", error);
-    return null;
+
+    // Cancel any reminders already scheduled if a later one fails.
+    await cancelHabitReminder(notificationIds);
+
+    return [];
   }
 };
 
 export const cancelHabitReminder = async (
-  notificationId?: string | null,
+  notificationIds?: string | string[] | null,
 ): Promise<void> => {
-  if (!notificationId || Platform.OS === "web") {
+  if (!notificationIds || Platform.OS === "web") {
     return;
   }
 
-  try {
-    await Notifications.cancelScheduledNotificationAsync(notificationId);
-    console.log("Notification cancelled:", notificationId);
-  } catch (error) {
-    console.log("Notification cancellation failed:", error);
+  const ids = Array.isArray(notificationIds)
+    ? notificationIds
+    : [notificationIds];
+
+  for (const id of ids) {
+    try {
+      await Notifications.cancelScheduledNotificationAsync(id);
+      console.log("Notification cancelled:", id);
+    } catch (error) {
+      console.log("Notification cancellation failed:", error);
+    }
   }
 };

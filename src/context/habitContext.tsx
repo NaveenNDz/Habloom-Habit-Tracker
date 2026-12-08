@@ -32,7 +32,11 @@ interface HabitContextType {
 
 export const HabitContext = createContext<HabitContextType | null>(null);
 
-export const HabitProvider = ({ children }: { children: ReactNode }) => {
+export const HabitProvider = ({
+  children,
+}: {
+  children: ReactNode;
+}) => {
   const { user } = useAuth();
 
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -62,7 +66,6 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
     refreshHabits();
   }, [user?.uid]);
 
-  
   const createHabit = async (input: HabitInput) => {
     if (!user) {
       throw new Error("You must be logged in.");
@@ -73,51 +76,57 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
       reminderTime: input.reminderTime ?? null,
     });
 
-    let notificationId: string | null = null;
+    let notificationIds: string[] = [];
 
     if (input.reminderTime) {
-      notificationId = await scheduleHabitReminder(
+      notificationIds = await scheduleHabitReminder(
         createdHabit.id,
         createdHabit.title,
         input.reminderTime,
+        input.days,
       );
     }
 
-    if (notificationId) {
-      try {
+    try {
+      if (notificationIds.length > 0) {
         await updateHabit(createdHabit.id, {
-          notificationId,
+          notificationIds,
         });
-      } catch (error) {
-        await cancelHabitReminder(notificationId);
-        throw error;
       }
-    }
 
-    setHabits((previous) => [
-      {
-        ...createdHabit,
-        notificationId,
-      },
-      ...previous,
-    ]);
+      setHabits((previous) => [
+        {
+          ...createdHabit,
+          notificationIds,
+        },
+        ...previous,
+      ]);
+    } catch (error) {
+      await cancelHabitReminder(notificationIds);
+      throw error;
+    }
   };
 
-  
-  const editHabit = async (habitId: string, input: HabitInput) => {
-    const existingHabit = habits.find((habit) => habit.id === habitId);
+  const editHabit = async (
+    habitId: string,
+    input: HabitInput,
+  ) => {
+    const existingHabit = habits.find(
+      (habit) => habit.id === habitId,
+    );
 
     if (!existingHabit) {
       throw new Error("Habit not found.");
     }
 
-    let newNotificationId: string | null = null;
+    let newNotificationIds: string[] = [];
 
     if (input.reminderTime) {
-      newNotificationId = await scheduleHabitReminder(
+      newNotificationIds = await scheduleHabitReminder(
         habitId,
         input.title,
         input.reminderTime,
+        input.days,
       );
     }
 
@@ -125,32 +134,34 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
       await updateHabit(habitId, {
         ...input,
         reminderTime: input.reminderTime ?? null,
-        notificationId: newNotificationId,
+        notificationIds: newNotificationIds,
       });
-
-      await cancelHabitReminder(existingHabit.notificationId);
-
-      setHabits((previous) =>
-        previous.map((habit) =>
-          habit.id === habitId
-            ? {
-                ...habit,
-                ...input,
-                reminderTime: input.reminderTime ?? null,
-                notificationId: newNotificationId,
-              }
-            : habit,
-        ),
-      );
     } catch (error) {
-      await cancelHabitReminder(newNotificationId);
+      await cancelHabitReminder(newNotificationIds);
       throw error;
     }
+    await cancelHabitReminder(
+      existingHabit.notificationIds || existingHabit.notificationId,
+    );
+
+    setHabits((previous) =>
+      previous.map((habit) =>
+        habit.id === habitId
+          ? {
+              ...habit,
+              ...input,
+              reminderTime: input.reminderTime ?? null,
+              notificationIds: newNotificationIds,
+            }
+          : habit,
+      ),
+    );
   };
 
- 
   const removeHabit = async (habitId: string) => {
-    const existingHabit = habits.find((habit) => habit.id === habitId);
+    const existingHabit = habits.find(
+      (habit) => habit.id === habitId,
+    );
 
     await deleteHabit(habitId);
 
@@ -158,15 +169,17 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
       previous.filter((habit) => habit.id !== habitId),
     );
 
-    if (existingHabit?.notificationId) {
-      await cancelHabitReminder(existingHabit.notificationId);
+    if (existingHabit) {
+      await cancelHabitReminder(
+        existingHabit.notificationIds || existingHabit.notificationId,
+      );
     }
   };
 
   const completeHabit = async (habit: Habit) => {
     const today = getTodayDate();
 
-    const isCompleted = habit.completedDates.includes(today);
+    const isCompleted = (habit.completedDates || []).includes(today);
 
     const updatedDates = isCompleted
       ? habit.completedDates.filter((date) => date !== today)

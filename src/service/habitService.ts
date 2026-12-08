@@ -23,7 +23,8 @@ export interface Habit {
   icon: string;
   completedDates: string[];
   reminderTime: string | null;
-  notificationId: string | null;
+  notificationIds: string[];
+  notificationId?: string | null;
   days: string[];
   createdAt: number;
   updatedAt: number;
@@ -41,7 +42,6 @@ export interface HabitInput {
 
 const habitCollection = collection(db, "habits");
 
-
 export const getHabits = async (userId: string): Promise<Habit[]> => {
   const habitQuery = query(
     habitCollection,
@@ -50,14 +50,25 @@ export const getHabits = async (userId: string): Promise<Habit[]> => {
 
   const result = await getDocs(habitQuery);
 
-  const habits = result.docs.map((item) => ({
-    id: item.id,
-    ...item.data(),
-  })) as Habit[];
+  const habits = result.docs.map((item) => {
+    const data = item.data();
+
+   
+    const notificationIds = Array.isArray(data.notificationIds)
+      ? data.notificationIds
+      : data.notificationId
+        ? [data.notificationId]
+        : [];
+
+    return {
+      id: item.id,
+      ...data,
+      notificationIds,
+    };
+  }) as Habit[];
 
   return habits.sort((a, b) => b.createdAt - a.createdAt);
 };
-
 
 export const addHabit = async (
   userId: string,
@@ -76,7 +87,7 @@ export const addHabit = async (
     createdAt: now,
     updatedAt: now,
     reminderTime: input.reminderTime ?? null,
-    notificationId: null,
+    notificationIds: [],
     days: input.days,
   };
 
@@ -88,11 +99,10 @@ export const addHabit = async (
   };
 };
 
-
 export const updateHabit = async (
   habitId: string,
   updates: Partial<HabitInput> & {
-    notificationId?: string | null;
+    notificationIds?: string[];
   },
 ): Promise<void> => {
   const updatedData: Record<string, unknown> = {
@@ -127,24 +137,22 @@ export const updateHabit = async (
     updatedData.reminderTime = updates.reminderTime;
   }
 
-  if (updates.notificationId !== undefined) {
-    updatedData.notificationId = updates.notificationId;
+  if (updates.notificationIds !== undefined) {
+    updatedData.notificationIds = updates.notificationIds;
   }
 
   await updateDoc(doc(db, "habits", habitId), updatedData);
 };
 
-
-export const deleteHabit = async (habitId: string) => {
+export const deleteHabit = async (habitId: string): Promise<void> => {
   await deleteDoc(doc(db, "habits", habitId));
 };
-
 
 export const toggleHabit = async (
   habitId: string,
   date: string,
   isCompleted: boolean,
-) => {
+): Promise<void> => {
   const habitRef = doc(db, "habits", habitId);
 
   await updateDoc(habitRef, {
