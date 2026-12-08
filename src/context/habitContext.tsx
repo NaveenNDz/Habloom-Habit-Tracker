@@ -50,7 +50,6 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
       setError("");
 
       const data = await getHabits(user.uid);
-
       setHabits(data);
     } catch (error) {
       setError("Unable to load habits. Check your connection.");
@@ -63,6 +62,7 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
     refreshHabits();
   }, [user?.uid]);
 
+  
   const createHabit = async (input: HabitInput) => {
     if (!user) {
       throw new Error("You must be logged in.");
@@ -70,7 +70,7 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
 
     const createdHabit = await addHabit(user.uid, {
       ...input,
-      reminderTime: input.reminderTime || undefined,
+      reminderTime: input.reminderTime ?? null,
     });
 
     let notificationId: string | null = null;
@@ -85,7 +85,9 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
 
     if (notificationId) {
       try {
-        await updateHabit(createdHabit.id, input, notificationId);
+        await updateHabit(createdHabit.id, {
+          notificationId,
+        });
       } catch (error) {
         await cancelHabitReminder(notificationId);
         throw error;
@@ -101,6 +103,7 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
     ]);
   };
 
+  
   const editHabit = async (habitId: string, input: HabitInput) => {
     const existingHabit = habits.find((habit) => habit.id === habitId);
 
@@ -121,7 +124,7 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
     try {
       await updateHabit(habitId, {
         ...input,
-        reminderTime: input.reminderTime || undefined,
+        reminderTime: input.reminderTime ?? null,
         notificationId: newNotificationId,
       });
 
@@ -133,7 +136,7 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
             ? {
                 ...habit,
                 ...input,
-                reminderTime: input.reminderTime || null,
+                reminderTime: input.reminderTime ?? null,
                 notificationId: newNotificationId,
               }
             : habit,
@@ -145,12 +148,15 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+ 
   const removeHabit = async (habitId: string) => {
     const existingHabit = habits.find((habit) => habit.id === habitId);
 
     await deleteHabit(habitId);
 
-    setHabits((previous) => previous.filter((habit) => habit.id !== habitId));
+    setHabits((previous) =>
+      previous.filter((habit) => habit.id !== habitId),
+    );
 
     if (existingHabit?.notificationId) {
       await cancelHabitReminder(existingHabit.notificationId);
@@ -168,14 +174,19 @@ export const HabitProvider = ({ children }: { children: ReactNode }) => {
 
     setHabits((previous) =>
       previous.map((item) =>
-        item.id === habit.id ? { ...item, completedDates: updatedDates } : item,
+        item.id === habit.id
+          ? { ...item, completedDates: updatedDates }
+          : item,
       ),
     );
 
     try {
+      await toggleHabit(habit.id, today, !isCompleted);
     } catch (error) {
       setHabits((previous) =>
-        previous.map((item) => (item.id === habit.id ? habit : item)),
+        previous.map((item) =>
+          item.id === habit.id ? habit : item,
+        ),
       );
 
       setError("Unable to update habit. Please try again.");

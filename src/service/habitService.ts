@@ -24,6 +24,7 @@ export interface Habit {
   completedDates: string[];
   reminderTime: string | null;
   notificationId: string | null;
+  days: string[];
   createdAt: number;
   updatedAt: number;
 }
@@ -35,13 +36,17 @@ export interface HabitInput {
   color: string;
   icon: string;
   reminderTime?: string | null;
-  notificationId?: string | null;
+  days: string[];
 }
 
 const habitCollection = collection(db, "habits");
 
-export const getHabits = async (userId: string) => {
-  const habitQuery = query(habitCollection, where("userId", "==", userId));
+
+export const getHabits = async (userId: string): Promise<Habit[]> => {
+  const habitQuery = query(
+    habitCollection,
+    where("userId", "==", userId),
+  );
 
   const result = await getDocs(habitQuery);
 
@@ -53,10 +58,10 @@ export const getHabits = async (userId: string) => {
   return habits.sort((a, b) => b.createdAt - a.createdAt);
 };
 
+
 export const addHabit = async (
   userId: string,
   input: HabitInput,
-  notificationId: string | null = null,
 ): Promise<Habit> => {
   const now = Date.now();
 
@@ -70,8 +75,9 @@ export const addHabit = async (
     completedDates: [],
     createdAt: now,
     updatedAt: now,
-    reminderTime: input.reminderTime || null,
-    notificationId: notificationId || null,
+    reminderTime: input.reminderTime ?? null,
+    notificationId: null,
+    days: input.days,
   };
 
   const result = await addDoc(habitCollection, habit);
@@ -82,31 +88,57 @@ export const addHabit = async (
   };
 };
 
+
 export const updateHabit = async (
   habitId: string,
   updates: Partial<HabitInput> & {
     notificationId?: string | null;
   },
 ): Promise<void> => {
-  await updateDoc(doc(db, "habits", habitId), {
-    ...updates,
-    ...(updates.title !== undefined && {
-      title: updates.title.trim(),
-    }),
-    ...(updates.description !== undefined && {
-      description: updates.description.trim(),
-    }),
+  const updatedData: Record<string, unknown> = {
     updatedAt: Date.now(),
-    ...(updates.reminderTime !== undefined && {
-      reminderTime: updates.reminderTime || null,
-    }),
-    notificationId: updates.notificationId ?? null,
-  });
+  };
+
+  if (updates.title !== undefined) {
+    updatedData.title = updates.title.trim();
+  }
+
+  if (updates.description !== undefined) {
+    updatedData.description = updates.description.trim();
+  }
+
+  if (updates.category !== undefined) {
+    updatedData.category = updates.category;
+  }
+
+  if (updates.color !== undefined) {
+    updatedData.color = updates.color;
+  }
+
+  if (updates.icon !== undefined) {
+    updatedData.icon = updates.icon;
+  }
+
+  if (updates.days !== undefined) {
+    updatedData.days = updates.days;
+  }
+
+  if (updates.reminderTime !== undefined) {
+    updatedData.reminderTime = updates.reminderTime;
+  }
+
+  if (updates.notificationId !== undefined) {
+    updatedData.notificationId = updates.notificationId;
+  }
+
+  await updateDoc(doc(db, "habits", habitId), updatedData);
 };
+
 
 export const deleteHabit = async (habitId: string) => {
   await deleteDoc(doc(db, "habits", habitId));
 };
+
 
 export const toggleHabit = async (
   habitId: string,
@@ -115,10 +147,10 @@ export const toggleHabit = async (
 ) => {
   const habitRef = doc(db, "habits", habitId);
 
-  if (isCompleted) {
-    await updateDoc(habitRef, {
-      completeDates: arrayUnion(date),
-      updatedAt: Date.now(),
-    });
-  }
+  await updateDoc(habitRef, {
+    completedDates: isCompleted
+      ? arrayUnion(date)
+      : arrayRemove(date),
+    updatedAt: Date.now(),
+  });
 };

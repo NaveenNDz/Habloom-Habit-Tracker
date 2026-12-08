@@ -23,6 +23,16 @@ const categories = [
   { name: "Productivity", color: "#C18A45", icon: "bolt" },
 ];
 
+const weekdays = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
 const HabitFormScreen = () => {
   const router = useRouter();
 
@@ -36,10 +46,19 @@ const HabitFormScreen = () => {
   const [description, setDescription] = useState(
     existingHabit?.description || "",
   );
+
+  const toggleDay = (day: string) => {
+    if (selectedDays.includes(day)) {
+      setSelectedDays(selectedDays.filter((item) => item !== day));
+    } else {
+      setSelectedDays([...selectedDays, day]);
+    }
+  };
   const [category, setCategory] = useState(existingHabit?.category || "Health");
   const [saving, setSaving] = useState(false);
   const [enableReminder, setEnableReminder] = useState(false);
   const [reminderTime, setReminderTime] = useState("08:00");
+  const [selectedDays, setSelectedDays] = useState<string[]>([...weekdays]);
 
   useEffect(() => {
     if (existingHabit) {
@@ -48,6 +67,7 @@ const HabitFormScreen = () => {
       setCategory(existingHabit.category);
       setEnableReminder(Boolean(existingHabit.reminderTime));
       setReminderTime(existingHabit.reminderTime || "08:00");
+      setSelectedDays(existingHabit.days || [...weekdays]);
     }
   }, [existingHabit]);
 
@@ -77,9 +97,14 @@ const HabitFormScreen = () => {
       color: selectedCategory.color,
       icon: selectedCategory.icon,
       reminderTime: enableReminder ? reminderTime : null,
+      days: selectedDays,
     };
 
     try {
+      if (selectedDays.length === 0) {
+        Alert.alert("Select days", "Please select at least one day.");
+        return;
+      }
       setSaving(true);
 
       if (id && existingHabit) {
@@ -90,7 +115,12 @@ const HabitFormScreen = () => {
 
       router.back();
     } catch (error) {
-      Alert.alert("Error", "Unable to save your habit");
+      console.log("UPDATE HABIT ERROR:", error);
+
+      Alert.alert(
+        "Update Failed",
+        error instanceof Error ? error.message : "Unable to save your habit",
+      );
     } finally {
       setSaving(false);
     }
@@ -240,6 +270,36 @@ const HabitFormScreen = () => {
               </Text>
             </View>
           )}
+        </View>
+
+        <Text className="mb-3 text-sm font-semibold text-[#526B55]">
+          Repeat on
+        </Text>
+
+        <View className="flex-row flex-wrap mb-7">
+          {weekdays.map((day) => {
+            const selected = selectedDays.includes(day);
+
+            return (
+              <TouchableOpacity
+                key={day}
+                onPress={() => toggleDay(day)}
+                className={`mb-2 mr-2 rounded-xl border px-4 py-3 ${
+                  selected
+                    ? "border-[#526B55] bg-[#E9EFE8]"
+                    : "border-[#E9E9E1] bg-white"
+                }`}
+              >
+                <Text
+                  className={`text-sm font-medium ${
+                    selected ? "text-[#526B55]" : "text-[#858B81]"
+                  }`}
+                >
+                  {day.substring(0, 3)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* Save button */}
