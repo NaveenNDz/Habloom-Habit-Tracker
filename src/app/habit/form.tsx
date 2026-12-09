@@ -21,6 +21,7 @@ const categories = [
   { name: "Study", color: "#6887A6", icon: "menu-book" },
   { name: "Mindfulness", color: "#967CB0", icon: "self-improvement" },
   { name: "Productivity", color: "#C18A45", icon: "bolt" },
+  { name: "Other", color: "#858B81", icon: "more-horiz" },
 ];
 
 const weekdays = [

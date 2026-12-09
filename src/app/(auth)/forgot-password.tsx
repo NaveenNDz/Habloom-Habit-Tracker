@@ -54,15 +54,14 @@ const ForgotPasswordScreen = () => {
       } else {
         setError("Unable to send the reset email. Please try again.");
       }
-    }finally {
-        setLoading(false);
+    } finally {
+      setLoading(false);
     }
   };
 
-   return (
+  return (
     <SafeAreaView className="flex-1 bg-[#F7F6F0]">
       <View className="justify-center flex-1 px-6">
-
         <TouchableOpacity
           onPress={() => router.back()}
           className="items-center justify-center mb-10 bg-white h-11 w-11 rounded-xl"
@@ -84,7 +83,6 @@ const ForgotPasswordScreen = () => {
         </Text>
 
         <View className="rounded-[30px] border border-[#E9E9E1] bg-white p-6">
-
           <Text className="mb-2 text-sm font-semibold text-[#526B55]">
             Email address
           </Text>
@@ -110,8 +108,8 @@ const ForgotPasswordScreen = () => {
           {success ? (
             <View className="mt-4 rounded-xl bg-[#EEF1E8] p-3">
               <Text className="text-sm leading-5 text-[#526B55]">
-                If an account exists for this email, a password reset link
-                has been sent. Please check your inbox and spam folder.
+                A password reset link has been sent to your email. Please check
+                your inbox.
               </Text>
             </View>
           ) : null}
@@ -125,12 +123,9 @@ const ForgotPasswordScreen = () => {
             {loading ? (
               <ActivityIndicator color="white" />
             ) : (
-              <Text className="font-bold text-white">
-                Send Reset Link
-              </Text>
+              <Text className="font-bold text-white">Send Reset Link</Text>
             )}
           </TouchableOpacity>
-
         </View>
 
         <TouchableOpacity
@@ -139,12 +134,9 @@ const ForgotPasswordScreen = () => {
         >
           <Text className="text-sm text-[#858B81]">
             Remember your password?{" "}
-            <Text className="font-bold text-[#526B55]">
-              Sign in
-            </Text>
+            <Text className="font-bold text-[#526B55]">Sign in</Text>
           </Text>
         </TouchableOpacity>
-
       </View>
     </SafeAreaView>
   );
