@@ -10,6 +10,7 @@ import {
   reauthenticateWithCredential,
   updatePassword,
   User,
+  sendPasswordResetEmail,
 } from "firebase/auth";
 
 import { doc, setDoc } from "firebase/firestore";
@@ -143,3 +144,13 @@ export const getAuthErrorMessage = (error: unknown) => {
       : "Something went wrong. Please try again."
   }
 };
+
+export const resetPassword = async (email: string) => {
+  const cleanEmail = email.trim().toLowerCase();
+
+  if(!cleanEmail){
+    throw new Error("Please enter your email address.");
+  }
+
+  await sendPasswordResetEmail(auth, cleanEmail);
+}

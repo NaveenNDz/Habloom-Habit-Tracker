@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import { useRouter } from "expo-router";
@@ -18,13 +17,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useLoader } from "@/hook/useLoader";
 
-import {
-  login,
-  getAuthErrorMessage,
-} from "@/service/authService";
+import { login, getAuthErrorMessage } from "@/service/authService";
 
 const LoginScreen = () => {
-
   const router = useRouter();
 
   const { showLoader, hideLoader } = useLoader();
@@ -35,7 +30,6 @@ const LoginScreen = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
-
     setError("");
 
     if (!email.trim() || !password) {
@@ -49,10 +43,8 @@ const LoginScreen = () => {
       await login(email, password);
 
       router.replace("/(tabs)/home");
-
     } catch (error) {
       setError(getAuthErrorMessage(error));
-
     } finally {
       hideLoader();
     }
@@ -60,24 +52,15 @@ const LoginScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F6F0]">
-
       <KeyboardAvoidingView
         className="justify-center flex-1 px-6"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-
         {/* Logo and heading */}
 
         <View className="items-center mb-10">
-
           <View className="mb-5 h-20 w-20 items-center justify-center rounded-[28px] bg-[#526B55]">
-
-            <MaterialIcons
-              name="spa"
-              size={42}
-              color="white"
-            />
-
+            <MaterialIcons name="spa" size={42} color="white" />
           </View>
 
           <Text className="text-4xl font-bold tracking-tight text-[#252B25]">
@@ -87,13 +70,11 @@ const LoginScreen = () => {
           <Text className="mt-2 text-sm text-[#858B81]">
             Grow better, one habit at a time.
           </Text>
-
         </View>
 
         {/* Login form */}
 
         <View className="rounded-[30px] border border-[#E9E9E1] bg-white p-6">
-
           <Text className="text-2xl font-bold text-[#252B25]">
             Welcome back
           </Text>
@@ -106,9 +87,7 @@ const LoginScreen = () => {
 
           {error ? (
             <View className="p-3 mb-5 rounded-xl bg-red-50">
-              <Text className="text-sm text-red-600">
-                {error}
-              </Text>
+              <Text className="text-sm text-red-600">{error}</Text>
             </View>
           ) : null}
 
@@ -136,7 +115,6 @@ const LoginScreen = () => {
           </Text>
 
           <View className="mb-7 flex-row items-center rounded-2xl border border-[#E9E9E1] bg-[#FAFAF7]">
-
             <TextInput
               value={password}
               onChangeText={setPassword}
@@ -157,8 +135,16 @@ const LoginScreen = () => {
                 color="#858B81"
               />
             </TouchableOpacity>
-
           </View>
+
+          <TouchableOpacity
+            onPress={() => router.push("/(auth)/forgot-password")}
+            className="self-end mt-3 mb-6"
+          >
+            <Text className="text-sm font-semibold text-[#526B55]">
+              Forgot password?
+            </Text>
+          </TouchableOpacity>
 
           {/* Login button */}
 
@@ -167,11 +153,8 @@ const LoginScreen = () => {
             activeOpacity={0.8}
             className="items-center rounded-2xl bg-[#526B55] py-4"
           >
-            <Text className="text-base font-bold text-white">
-              Sign in
-            </Text>
+            <Text className="text-base font-bold text-white">Sign in</Text>
           </TouchableOpacity>
-
         </View>
 
         {/* Register navigation */}
@@ -182,14 +165,10 @@ const LoginScreen = () => {
         >
           <Text className="text-sm text-[#858B81]">
             Don't have an account?{" "}
-            <Text className="font-bold text-[#526B55]">
-              Create account
-            </Text>
+            <Text className="font-bold text-[#526B55]">Create account</Text>
           </Text>
         </TouchableOpacity>
-
       </KeyboardAvoidingView>
-
     </SafeAreaView>
   );
 };
