@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Switch } from "react-native";
 import { isValidReminderTime } from "@/service/notificationService";
+import DateTimePicker from "@react-native-community/datetimepicker";
 
 const categories = [
   { name: "Health", color: "#D97865", icon: "favorite" },
@@ -34,8 +35,27 @@ const weekdays = [
   "Sunday",
 ];
 
+const getTimeDate = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+
+  return date;
+};
+
+const formatDisplayTime = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHours = hours % 12 || 12;
+
+  return `${displayHours}:${String(minutes).padStart(2, "0")} ${period}`;
+};
+
 const HabitFormScreen = () => {
   const router = useRouter();
+  const [showTimePicker, setShowTimePicker] = useState(false);
 
   const { id } = useLocalSearchParams<{ id?: string }>();
 
@@ -129,8 +149,6 @@ const HabitFormScreen = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#F7F6F0]">
-      {/* Header */}
-
       <View className="flex-row items-center justify-between px-5 py-3">
         <TouchableOpacity
           onPress={() => router.back()}
@@ -151,8 +169,6 @@ const HabitFormScreen = () => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        {/* Habit name */}
-
         <Text className="mb-2 text-sm font-semibold text-[#526B55]">
           Habit name *
         </Text>
@@ -165,8 +181,6 @@ const HabitFormScreen = () => {
           maxLength={60}
           className="mb-5 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-[#252B25]"
         />
-
-        {/* Description */}
 
         <Text className="mb-2 text-sm font-semibold text-[#526B55]">
           Description
@@ -182,8 +196,6 @@ const HabitFormScreen = () => {
           textAlignVertical="top"
           className="mb-6 min-h-28 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-[#252B25]"
         />
-
-        {/* Category */}
 
         <Text className="mb-3 text-sm font-semibold text-[#526B55]">
           Choose a category
@@ -217,61 +229,50 @@ const HabitFormScreen = () => {
           })}
         </View>
 
-        <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-4">
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center flex-1">
-              <View className="h-10 w-10 items-center justify-center rounded-xl bg-[#EEF1E8]">
-                <MaterialIcons
-                  name="notifications-none"
-                  size={22}
-                  color="#526B55"
-                />
-              </View>
+        <Text className="mb-2 text-xs font-medium text-[#858B81]">
+          Reminder time
+        </Text>
 
-              <View className="flex-1 ml-3">
-                <Text className="font-semibold text-[#252B25]">
-                  Daily reminder
-                </Text>
-
-                <Text className="mt-1 text-xs text-[#858B81]">
-                  Get reminded every day.
-                </Text>
-              </View>
-            </View>
-
-            <Switch
-              value={enableReminder}
-              onValueChange={setEnableReminder}
-              trackColor={{
-                false: "#D9DED5",
-                true: "#A5B69C",
-              }}
-              thumbColor={enableReminder ? "#526B55" : "#FFFFFF"}
-            />
+        <TouchableOpacity
+          onPress={() => setShowTimePicker(true)}
+          activeOpacity={0.8}
+          className="flex-row items-center justify-between rounded-xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-4"
+        >
+          <View className="flex-row items-center">
+            <MaterialIcons name="access-time" size={22} color="#526B55" />
+            <Text className="ml-3 text-base font-semibold text-[#252B25]">
+              {formatDisplayTime(reminderTime)}
+            </Text>
           </View>
 
-          {enableReminder && (
-            <View className="mt-4">
-              <Text className="mb-2 text-xs font-medium text-[#858B81]">
-                Reminder time (24-hour format)
-              </Text>
+          <MaterialIcons name="keyboard-arrow-down" size={23} color="#858B81" />
+        </TouchableOpacity>
 
-              <TextInput
-                value={reminderTime}
-                onChangeText={setReminderTime}
-                placeholder="08:00"
-                placeholderTextColor="#A1A69D"
-                keyboardType="numbers-and-punctuation"
-                maxLength={5}
-                className="rounded-xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-3 text-[#252B25]"
-              />
+        {showTimePicker && (
+          <DateTimePicker
+            value={getTimeDate(reminderTime)}
+            mode="time"
+            display="spinner"
+            is24Hour={false}
+            onChange={(event, selectedDate) => {
+              setShowTimePicker(false);
 
-              <Text className="mt-2 text-xs text-[#858B81]">
-                Example: 08:30 means 8:30 AM.
-              </Text>
-            </View>
-          )}
-        </View>
+              if (event.type === "set" && selectedDate) {
+                const hours = String(selectedDate.getHours()).padStart(2, "0");
+                const minutes = String(selectedDate.getMinutes()).padStart(
+                  2,
+                  "0",
+                );
+
+                setReminderTime(`${hours}:${minutes}`);
+              }
+            }}
+          />
+        )}
+
+        <Text className="mt-2 text-xs text-[#858B81]">
+          Select your preferred reminder time.
+        </Text>
 
         <Text className="mb-3 text-sm font-semibold text-[#526B55]">
           Repeat on
@@ -302,8 +303,6 @@ const HabitFormScreen = () => {
             );
           })}
         </View>
-
-        {/* Save button */}
 
         <TouchableOpacity
           onPress={handleSave}

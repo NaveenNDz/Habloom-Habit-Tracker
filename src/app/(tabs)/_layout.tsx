@@ -1,8 +1,10 @@
 import { Tabs } from "expo-router";
-
 import { MaterialIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { TouchableOpacity } from "react-native"; // <-- Import TouchableOpacity
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -11,10 +13,18 @@ export default function TabsLayout() {
         tabBarActiveTintColor: "#526B55",
         tabBarInactiveTintColor: "#A0A69C",
 
+        tabBarButton: (props: any) => (
+          <TouchableOpacity
+            {...props}
+            activeOpacity={0.7}
+            style={props.style}
+          />
+        ),
+
         tabBarStyle: {
-          height: 66,
+          height: 66 + insets.bottom,
           paddingTop: 8,
-          paddingBottom: 9,
+          paddingBottom: insets.bottom + 8,
           backgroundColor: "#FFFFFF",
           borderTopColor: "#E9E9E1",
         },
@@ -25,7 +35,6 @@ export default function TabsLayout() {
         },
       }}
     >
-
       <Tabs.Screen
         name="home"
         options={{
@@ -41,7 +50,11 @@ export default function TabsLayout() {
         options={{
           title: "Progress",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="bar-chart" size={size} color={color as string} />
+            <MaterialIcons
+              name="bar-chart"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
@@ -51,11 +64,14 @@ export default function TabsLayout() {
         options={{
           title: "Profile",
           tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="person-outline" size={size} color={color as string} />
+            <MaterialIcons
+              name="person-outline"
+              size={size}
+              color={color as string}
+            />
           ),
         }}
       />
-
     </Tabs>
   );
 }
