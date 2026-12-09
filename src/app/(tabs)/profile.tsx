@@ -208,38 +208,6 @@ const ProfileScreen = () => {
           </View>
 
           <Text className="mb-3 text-base font-bold text-[#252B25]">
-            Your activity
-          </Text>
-
-          <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-5">
-            <View className="flex-row items-center justify-between">
-              <View className="flex-row items-center">
-                <View className="h-11 w-11 items-center justify-center rounded-2xl bg-[#EEF1E8]">
-                  <MaterialIcons
-                    name="check-circle-outline"
-                    size={23}
-                    color="#526B55"
-                  />
-                </View>
-
-                <View className="ml-3">
-                  <Text className="font-semibold text-[#252B25]">
-                    Active habits
-                  </Text>
-
-                  <Text className="mt-1 text-xs text-[#858B81]">
-                    Your created habits
-                  </Text>
-                </View>
-              </View>
-
-              <Text className="text-2xl font-bold text-[#526B55]">
-                {habits.length}
-              </Text>
-            </View>
-          </View>
-
-          <Text className="mb-3 text-base font-bold text-[#252B25]">
             Habit management
           </Text>
 
@@ -274,6 +242,54 @@ const ProfileScreen = () => {
               <MaterialIcons name="chevron-right" size={23} color="#858B81" />
             </View>
           </TouchableOpacity>
+
+          {/* ---> NEW PROFILE SETTINGS SECTION ADDED HERE <--- */}
+          <Text className="mb-3 text-base font-bold text-[#252B25]">
+            Profile settings
+          </Text>
+
+          <View className="mb-6 overflow-hidden rounded-3xl border border-[#E9E9E1] bg-white">
+            <TouchableOpacity
+              onPress={() => router.push("/profile/edit-name")}
+              activeOpacity={0.7}
+              className="flex-row items-center p-4"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1E8]">
+                <MaterialIcons name="person-outline" size={24} color="#526B55" />
+              </View>
+
+              <View className="flex-1 ml-3">
+                <Text className="font-semibold text-[#252B25]">Edit Name</Text>
+                <Text className="mt-1 text-xs text-[#858B81]">
+                  Change your display name
+                </Text>
+              </View>
+
+              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+            </TouchableOpacity>
+
+            <View className="ml-4 h-px bg-[#E9E9E1]" />
+
+            <TouchableOpacity
+              onPress={() => router.push("/profile/change-password")}
+              activeOpacity={0.7}
+              className="flex-row items-center p-4"
+            >
+              <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1E8]">
+                <MaterialIcons name="lock-outline" size={24} color="#526B55" />
+              </View>
+
+              <View className="flex-1 ml-3">
+                <Text className="font-semibold text-[#252B25]">Change Password</Text>
+                <Text className="mt-1 text-xs text-[#858B81]">
+                  Update your account password
+                </Text>
+              </View>
+
+              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+            </TouchableOpacity>
+          </View>
+          {/* ---> END OF NEW PROFILE SETTINGS SECTION <--- */}
 
           <Text className="mb-3 text-base font-bold text-[#252B25]">
             Account
