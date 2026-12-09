@@ -6,10 +6,13 @@ import {
   signOut,
   updateProfile,
   deleteUser,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
+  User,
 } from "firebase/auth";
 
 import { doc, setDoc } from "firebase/firestore";
-
 
 export interface UserProfile {
   uid: string;
@@ -18,7 +21,6 @@ export interface UserProfile {
   avatarUri: string | null;
   createdAt: number;
 }
-
 
 export const register = async (
   name: string,
@@ -56,7 +58,6 @@ export const register = async (
   }
 };
 
-
 export const login = async (email: string, password: string) => {
   const result = await signInWithEmailAndPassword(
     auth,
@@ -67,9 +68,41 @@ export const login = async (email: string, password: string) => {
   return result.user;
 };
 
-
 export const logout = async () => {
   await signOut(auth);
+};
+
+export const updateUserName = async (user: User, name: String) => {
+  const cleanName = name.trim();
+
+  if (!cleanName) {
+    throw new Error("Please enter your name.");
+  }
+
+  await updateProfile(user, {
+    displayName: cleanName,
+  });
+
+  await setDoc(
+    doc(db, "users", user.uid),
+    { name: cleanName },
+    { merge: true },
+  );
+};
+
+export const changeUserPassword = async (
+  user: User,
+  currentPassword: string,
+  newPassword: string,
+) => {
+  if (!user.email) {
+    throw new Error("Your account does not have an email address.");
+  }
+
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
 };
 
 export const getAuthErrorMessage = (error: unknown) => {
@@ -98,7 +131,15 @@ export const getAuthErrorMessage = (error: unknown) => {
     case "auth/network-request-failed":
       return "Check your internet connection.";
 
+    case "auth/requires-recent-login":
+      return "Please sign in again before performing this action.";
+
+    case "auth/too-many-requests":
+      return "Too many attempts. Please try again later.";
+
     default:
-      return "Something went wrong. Please try again.";
+      return error instanceof Error
+      ? error.message
+      : "Something went wrong. Please try again."
   }
 };
