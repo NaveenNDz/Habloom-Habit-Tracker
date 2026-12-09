@@ -4,6 +4,7 @@ import { useHabits } from "@/hook/useHabits";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 
 import { useEffect, useState } from "react";
 import {
@@ -19,6 +20,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import SwipeTabScreen from "@/component/swipeTabScreen";
 
 const ProfileScreen = () => {
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { habits } = useHabits();
 
@@ -236,6 +238,42 @@ const ProfileScreen = () => {
               </Text>
             </View>
           </View>
+
+          <Text className="mb-3 text-base font-bold text-[#252B25]">
+            Habit management
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => router.push("/habit/all")}
+            activeOpacity={0.8}
+            className="mb-6 flex-row items-center rounded-3xl border border-[#E9E9E1] bg-white p-4"
+          >
+            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF1E8]">
+              <MaterialIcons
+                name="format-list-bulleted"
+                size={25}
+                color="#526B55"
+              />
+            </View>
+
+            <View className="flex-1 ml-3">
+              <Text className="font-semibold text-[#252B25]">
+                View all habits
+              </Text>
+
+              <Text className="mt-1 text-xs text-[#858B81]">
+                View, complete, edit and delete your habits.
+              </Text>
+            </View>
+
+            <View className="flex-row items-center">
+              <Text className="mr-2 font-bold text-[#526B55]">
+                {habits.length}
+              </Text>
+
+              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+            </View>
+          </TouchableOpacity>
 
           <Text className="mb-3 text-base font-bold text-[#252B25]">
             Account
