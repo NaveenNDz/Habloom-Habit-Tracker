@@ -1,9 +1,11 @@
+
 import { useAuth } from "@/hook/useAuth";
 import { useHabits } from "@/hook/useHabits";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import * as FileSystem from "expo-file-system/legacy";
 import { useRouter } from "expo-router";
 
 import { useEffect, useState } from "react";
@@ -25,6 +27,7 @@ const ProfileScreen = () => {
   const { habits } = useHabits();
 
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
+  const [avatarLoading, setAvatarLoading] = useState(true);
 
   const avatarStorageKey = user ? `avatar_${user.uid}` : "avatar_guest";
 
@@ -35,16 +38,28 @@ const ProfileScreen = () => {
       try {
         const savedAvatar = await AsyncStorage.getItem(avatarStorageKey);
 
-        if (active) {
-          setAvatarUri(savedAvatar);
+        if (!savedAvatar) {
+          if (active) setAvatarUri(null);
+          return;
+        }
+
+        const fileInfo = await FileSystem.getInfoAsync(savedAvatar);
+
+        if (fileInfo.exists) {
+          if (active) setAvatarUri(savedAvatar);
+        } else {
+          await AsyncStorage.removeItem(avatarStorageKey);
+
+          if (active) setAvatarUri(null);
         }
       } catch {
-        if (active) {
-          setAvatarUri(null);
-        }
+        if (active) setAvatarUri(null);
+      } finally {
+        if (active) setAvatarLoading(false);
       }
     };
 
+    setAvatarLoading(true);
     loadAvatar();
 
     return () => {
@@ -52,15 +67,17 @@ const ProfileScreen = () => {
     };
   }, [avatarStorageKey]);
 
+  // Save the selected image permanently
   const pickAvatar = async (fromCamera: boolean) => {
     try {
       if (fromCamera) {
-        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        const permission =
+          await ImagePicker.requestCameraPermissionsAsync();
 
         if (!permission.granted) {
           Alert.alert(
             "Permission required",
-            "Camera permission is needed to take a profile photo.",
+            "Camera permission is needed to take a profile photo."
           );
           return;
         }
@@ -71,7 +88,7 @@ const ProfileScreen = () => {
         if (!permission.granted) {
           Alert.alert(
             "Permission required",
-            "Gallery permission is needed to choose a photo.",
+            "Gallery permission is needed to choose a photo."
           );
           return;
         }
@@ -81,13 +98,13 @@ const ProfileScreen = () => {
         ? await ImagePicker.launchCameraAsync({
             allowsEditing: true,
             aspect: [1, 1],
-            quality: 0.7,
+            quality: 0.8,
           })
         : await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
             allowsEditing: true,
             aspect: [1, 1],
-            quality: 0.7,
+            quality: 0.8,
           });
 
       if (result.canceled || !result.assets[0]?.uri) {
@@ -96,13 +113,65 @@ const ProfileScreen = () => {
 
       const selectedImage = result.assets[0].uri;
 
-      await AsyncStorage.setItem(avatarStorageKey, selectedImage);
+      if (!FileSystem.documentDirectory) {
+        throw new Error("App storage is unavailable.");
+      }
 
-      setAvatarUri(selectedImage);
+      const previousAvatar = await AsyncStorage.getItem(avatarStorageKey);
+
+      
+      const fileName = result.assets[0].fileName || "profile.jpg";
+      const extension = fileName.split(".").pop()?.toLowerCase() || "jpg";
+
+    
+      const permanentUri =
+        `${FileSystem.documentDirectory}avatar_${user?.uid || "guest"}_${Date.now()}.${extension}`;
+
+      
+      await FileSystem.copyAsync({
+        from: selectedImage,
+        to: permanentUri,
+      });
+
+      const fileInfo = await FileSystem.getInfoAsync(permanentUri);
+
+      if (!fileInfo.exists) {
+        throw new Error("The profile photo could not be saved.");
+      }
+
+      await AsyncStorage.setItem(avatarStorageKey, permanentUri);
+
+      setAvatarUri(permanentUri);
+      
+      if (
+        previousAvatar &&
+        previousAvatar !== permanentUri &&
+        FileSystem.documentDirectory &&
+        previousAvatar.startsWith(FileSystem.documentDirectory)
+      ) {
+        await FileSystem.deleteAsync(previousAvatar, {
+          idempotent: true,
+        }).catch(() => {});
+      }
 
       Alert.alert("Success", "Profile picture updated.");
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        error instanceof Error
+          ? error.message
+          : "Could not update your profile picture."
+      );
+    }
+  };
+
+ 
+  const handleAvatarError = async () => {
+    setAvatarUri(null);
+
+    try {
+      await AsyncStorage.removeItem(avatarStorageKey);
     } catch {
-      Alert.alert("Error", "Could not update your profile picture.");
     }
   };
 
@@ -168,9 +237,10 @@ const ProfileScreen = () => {
               activeOpacity={0.8}
               className="relative"
             >
-              {avatarUri ? (
+              {avatarUri && !avatarLoading ? (
                 <Image
                   source={{ uri: avatarUri }}
+                  onError={handleAvatarError}
                   style={{
                     width: 105,
                     height: 105,
@@ -179,12 +249,20 @@ const ProfileScreen = () => {
                 />
               ) : (
                 <View className="h-[105px] w-[105px] items-center justify-center rounded-full bg-[#EEF1E8]">
-                  <MaterialIcons name="person" size={55} color="#526B55" />
+                  <MaterialIcons
+                    name="person"
+                    size={55}
+                    color="#526B55"
+                  />
                 </View>
               )}
 
               <View className="absolute bottom-0 right-0 h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-[#526B55]">
-                <MaterialIcons name="camera-alt" size={17} color="#FFFFFF" />
+                <MaterialIcons
+                  name="camera-alt"
+                  size={17}
+                  color="#FFFFFF"
+                />
               </View>
             </TouchableOpacity>
 
@@ -239,11 +317,14 @@ const ProfileScreen = () => {
                 {habits.length}
               </Text>
 
-              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+              <MaterialIcons
+                name="chevron-right"
+                size={23}
+                color="#858B81"
+              />
             </View>
           </TouchableOpacity>
 
-          {/* ---> NEW PROFILE SETTINGS SECTION ADDED HERE <--- */}
           <Text className="mb-3 text-base font-bold text-[#252B25]">
             Profile settings
           </Text>
@@ -255,17 +336,27 @@ const ProfileScreen = () => {
               className="flex-row items-center p-4"
             >
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1E8]">
-                <MaterialIcons name="person-outline" size={24} color="#526B55" />
+                <MaterialIcons
+                  name="person-outline"
+                  size={24}
+                  color="#526B55"
+                />
               </View>
 
               <View className="flex-1 ml-3">
-                <Text className="font-semibold text-[#252B25]">Edit Name</Text>
+                <Text className="font-semibold text-[#252B25]">
+                  Edit Name
+                </Text>
                 <Text className="mt-1 text-xs text-[#858B81]">
                   Change your display name
                 </Text>
               </View>
 
-              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+              <MaterialIcons
+                name="chevron-right"
+                size={23}
+                color="#858B81"
+              />
             </TouchableOpacity>
 
             <View className="ml-4 h-px bg-[#E9E9E1]" />
@@ -276,20 +367,29 @@ const ProfileScreen = () => {
               className="flex-row items-center p-4"
             >
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-[#EEF1E8]">
-                <MaterialIcons name="lock-outline" size={24} color="#526B55" />
+                <MaterialIcons
+                  name="lock-outline"
+                  size={24}
+                  color="#526B55"
+                />
               </View>
 
               <View className="flex-1 ml-3">
-                <Text className="font-semibold text-[#252B25]">Change Password</Text>
+                <Text className="font-semibold text-[#252B25]">
+                  Change Password
+                </Text>
                 <Text className="mt-1 text-xs text-[#858B81]">
                   Update your account password
                 </Text>
               </View>
 
-              <MaterialIcons name="chevron-right" size={23} color="#858B81" />
+              <MaterialIcons
+                name="chevron-right"
+                size={23}
+                color="#858B81"
+              />
             </TouchableOpacity>
           </View>
-          {/* ---> END OF NEW PROFILE SETTINGS SECTION <--- */}
 
           <Text className="mb-3 text-base font-bold text-[#252B25]">
             Account
@@ -302,7 +402,9 @@ const ProfileScreen = () => {
           >
             <MaterialIcons name="logout" size={20} color="#B95E52" />
 
-            <Text className="ml-2 font-semibold text-[#B95E52]">Sign out</Text>
+            <Text className="ml-2 font-semibold text-[#B95E52]">
+              Sign out
+            </Text>
           </TouchableOpacity>
 
           <Text className="mt-8 text-center text-xs text-[#A1A69D]">
