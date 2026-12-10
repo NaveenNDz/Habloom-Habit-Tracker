@@ -1,17 +1,20 @@
 import { Tabs } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TouchableOpacity } from "react-native"; // <-- Import TouchableOpacity
+import { TouchableOpacity } from "react-native";
+import { useColorScheme } from "nativewind";
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#526B55",
-        tabBarInactiveTintColor: "#A0A69C",
+        tabBarActiveTintColor: isDark ? "#A7C5A8" : "#526B55",
+        tabBarInactiveTintColor: isDark ? "#899589" : "#A0A69C",
 
         tabBarButton: (props: any) => (
           <TouchableOpacity
@@ -25,8 +28,8 @@ export default function TabsLayout() {
           height: 66 + insets.bottom,
           paddingTop: 8,
           paddingBottom: insets.bottom + 8,
-          backgroundColor: "#FFFFFF",
-          borderTopColor: "#E9E9E1",
+          backgroundColor: isDark ? "#1D251F" : "#FFFFFF",
+          borderTopColor: isDark ? "#354238" : "#E9E9E1",
         },
 
         tabBarLabelStyle: {

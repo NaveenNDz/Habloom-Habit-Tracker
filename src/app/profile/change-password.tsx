@@ -73,25 +73,25 @@ const ChangePasswordScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
+    <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712] px-5 pt-3">
       <View className="flex-row items-center mb-8">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="items-center justify-center w-10 h-10 mr-3 bg-white rounded-xl"
+          className="items-center justify-center w-10 h-10 mr-3 bg-white dark:bg-[#1D251F] rounded-xl"
         >
           <MaterialIcons name="arrow-back" size={22} color="#252B25" />
         </TouchableOpacity>
 
-        <Text className="text-2xl font-bold text-[#252B25]">
+        <Text className="text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
           Change Password
         </Text>
       </View>
 
-      <Text className="mb-5 text-sm leading-6 text-[#858B81]">
+      <Text className="mb-5 text-sm leading-6 text-[#858B81] dark:text-[#A7B1A5]">
         Enter your current password, then choose a new password for your account.
       </Text>
 
-      <Text className="mb-2 text-sm font-semibold text-[#252B25]">
+      <Text className="mb-2 text-sm font-semibold text-[#252B25] dark:text-[#F0F3ED]">
         Current password
       </Text>
       <TextInput
@@ -101,10 +101,10 @@ const ChangePasswordScreen = () => {
         placeholderTextColor="#A0A59C"
         secureTextEntry
         autoCapitalize="none"
-        className="mb-5 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-base text-[#252B25]"
+        className="mb-5 rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-base text-[#252B25] dark:text-[#F0F3ED]"
       />
 
-      <Text className="mb-2 text-sm font-semibold text-[#252B25]">
+      <Text className="mb-2 text-sm font-semibold text-[#252B25] dark:text-[#F0F3ED]">
         New password
       </Text>
       <TextInput
@@ -114,10 +114,10 @@ const ChangePasswordScreen = () => {
         placeholderTextColor="#A0A59C"
         secureTextEntry
         autoCapitalize="none"
-        className="mb-5 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-base text-[#252B25]"
+        className="mb-5 rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-base text-[#252B25] dark:text-[#F0F3ED]"
       />
 
-      <Text className="mb-2 text-sm font-semibold text-[#252B25]">
+      <Text className="mb-2 text-sm font-semibold text-[#252B25] dark:text-[#F0F3ED]">
         Confirm new password
       </Text>
       <TextInput
@@ -127,13 +127,13 @@ const ChangePasswordScreen = () => {
         placeholderTextColor="#A0A59C"
         secureTextEntry
         autoCapitalize="none"
-        className="rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-base text-[#252B25]"
+        className="rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-base text-[#252B25] dark:text-[#F0F3ED]"
       />
 
       <TouchableOpacity
         onPress={handleChangePassword}
         disabled={saving}
-        className="mt-7 items-center rounded-2xl bg-[#526B55] py-4"
+        className="mt-7 items-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43] py-4"
       >
         {saving ? (
           <ActivityIndicator color="white" />

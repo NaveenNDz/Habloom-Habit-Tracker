@@ -32,12 +32,12 @@ const ProgressScreen = () => {
 
   return (
     <SwipeTabScreen currentTab="/(tabs)/progress">
-      <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
-        <Text className="mb-1 text-2xl font-bold text-[#252B25]">
+      <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712] px-5 pt-3">
+        <Text className="mb-1 text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
           Your Progress
         </Text>
 
-        <Text className="mb-5 text-sm text-[#858B81]">
+        <Text className="mb-5 text-sm text-[#858B81] dark:text-[#A7B1A5]">
           Keep building better habits every day.
         </Text>
 
@@ -46,50 +46,50 @@ const ProgressScreen = () => {
           contentContainerStyle={{ paddingBottom: 24 }}
         >
           <View className="flex-row gap-3 mb-5">
-            <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
+            <View className="flex-1 rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-4">
               <MaterialIcons
                 name="local-fire-department"
                 size={26}
                 color="#C18A45"
               />
 
-              <Text className="mt-3 text-2xl font-bold text-[#252B25]">
+              <Text className="mt-3 text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
                 {bestStreak}
               </Text>
 
-              <Text className="mt-1 text-xs text-[#858B81]">
+              <Text className="mt-1 text-xs text-[#858B81] dark:text-[#A7B1A5]">
                 Best streak (scheduled days)
               </Text>
             </View>
 
-            <View className="flex-1 rounded-3xl border border-[#E9E9E1] bg-white p-4">
+            <View className="flex-1 rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-4">
               <MaterialIcons
                 name="check-circle-outline"
                 size={26}
                 color="#526B55"
               />
 
-              <Text className="mt-3 text-2xl font-bold text-[#252B25]">
+              <Text className="mt-3 text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
                 {totalCheckIns}
               </Text>
 
-              <Text className="mt-1 text-xs text-[#858B81]">
+              <Text className="mt-1 text-xs text-[#858B81] dark:text-[#A7B1A5]">
                 Total check-ins
               </Text>
             </View>
           </View>
 
-          <View className="mb-6 rounded-3xl border border-[#E9E9E1] bg-white p-5">
-            <Text className="text-base font-bold text-[#252B25]">
+          <View className="mb-6 rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-5">
+            <Text className="text-base font-bold text-[#252B25] dark:text-[#F0F3ED]">
               Weekly consistency
             </Text>
 
-            <Text className="mb-5 mt-1 text-xs text-[#858B81]">
+            <Text className="mb-5 mt-1 text-xs text-[#858B81] dark:text-[#A7B1A5]">
               Completion percentage based on habits scheduled each day.
             </Text>
 
             {habits.length === 0 ? (
-              <Text className="py-8 text-center text-sm text-[#858B81]">
+              <Text className="py-8 text-center text-sm text-[#858B81] dark:text-[#A7B1A5]">
                 Create your first habit to see your weekly progress.
               </Text>
             ) : (
@@ -114,14 +114,14 @@ const ProgressScreen = () => {
 
                   return (
                     <View key={day.key} className="items-center">
-                      <Text className="mb-2 text-[10px] font-medium text-[#858B81]">
+                      <Text className="mb-2 text-[10px] font-medium text-[#858B81] dark:text-[#A7B1A5]">
                         {percentage === null ? "—" : `${percentage}%`}
                       </Text>
 
-                      <View className="h-24 w-7 justify-end overflow-hidden rounded-full bg-[#EEF1E8]">
+                      <View className="h-24 w-7 justify-end overflow-hidden rounded-full bg-[#EEF1E8] dark:bg-[#2B392E]">
                         {percentage !== null && (
                           <View
-                            className="w-full rounded-full bg-[#789477]"
+                            className="w-full rounded-full bg-[#789477] dark:bg-[#86A88A]"
                             style={{ height: `${percentage}%` }}
                           />
                         )}
@@ -130,8 +130,8 @@ const ProgressScreen = () => {
                       <Text
                         className={`mt-2 text-xs ${
                           day.isToday
-                            ? "font-bold text-[#526B55]"
-                            : "text-[#858B81]"
+                            ? "font-bold text-[#526B55] dark:text-[#A7C5A8]"
+                            : "text-[#858B81] dark:text-[#A7B1A5]"
                         }`}
                       >
                         {day.label}
@@ -143,12 +143,12 @@ const ProgressScreen = () => {
             )}
           </View>
 
-          <Text className="mb-3 text-base font-bold text-[#252B25]">
+          <Text className="mb-3 text-base font-bold text-[#252B25] dark:text-[#F0F3ED]">
             Habit streaks
           </Text>
 
           {habits.length === 0 ? (
-            <View className="rounded-3xl border border-[#E9E9E1] bg-white p-6">
+            <View className="rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-6">
               <MaterialIcons
                 name="trending-up"
                 size={32}
@@ -156,7 +156,7 @@ const ProgressScreen = () => {
                 style={{ alignSelf: "center" }}
               />
 
-              <Text className="mt-3 text-center text-sm text-[#858B81]">
+              <Text className="mt-3 text-center text-sm text-[#858B81] dark:text-[#A7B1A5]">
                 Your habit streaks will appear here once you create habits.
               </Text>
             </View>
@@ -170,14 +170,14 @@ const ProgressScreen = () => {
               return (
                 <View
                   key={habit.id}
-                  className="mb-3 flex-row items-center justify-between rounded-2xl border border-[#E9E9E1] bg-white p-4"
+                  className="mb-3 flex-row items-center justify-between rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-4"
                 >
                   <View className="flex-1">
-                    <Text className="font-semibold text-[#252B25]">
+                    <Text className="font-semibold text-[#252B25] dark:text-[#F0F3ED]">
                       {habit.title}
                     </Text>
 
-                    <Text className="mt-1 text-xs text-[#858B81]">
+                    <Text className="mt-1 text-xs text-[#858B81] dark:text-[#A7B1A5]">
                       {habit.category}
                     </Text>
                   </View>
@@ -189,7 +189,7 @@ const ProgressScreen = () => {
                       color="#C18A45"
                     />
 
-                    <Text className="font-bold text-[#526B55]">
+                    <Text className="font-bold text-[#526B55] dark:text-[#A7C5A8]">
                       {currentStreak} days
                     </Text>
                   </View>

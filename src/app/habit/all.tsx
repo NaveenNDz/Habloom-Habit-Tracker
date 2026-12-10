@@ -27,11 +27,11 @@ const AllHabitsScreen = () => {
   } = useHabits();
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
+    <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712] px-5 pt-3">
       <View className="flex-row items-center mb-6">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="items-center justify-center w-10 h-10 mr-3 bg-white rounded-xl"
+          className="items-center justify-center w-10 h-10 mr-3 bg-white dark:bg-[#1D251F] rounded-xl"
         >
           <MaterialIcons
             name="arrow-back"
@@ -41,36 +41,36 @@ const AllHabitsScreen = () => {
         </TouchableOpacity>
 
         <View className="flex-1">
-          <Text className="text-2xl font-bold text-[#252B25]">
+          <Text className="text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
             All Habits
           </Text>
 
-          <Text className="mt-1 text-sm text-[#858B81]">
+          <Text className="mt-1 text-sm text-[#858B81] dark:text-[#A7B1A5]">
             Manage all your created habits.
           </Text>
         </View>
 
         <TouchableOpacity
           onPress={() => router.push("/habit/form")}
-          className="h-11 w-11 items-center justify-center rounded-2xl bg-[#526B55]"
+          className="h-11 w-11 items-center justify-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43]"
         >
           <MaterialIcons name="add" size={26} color="white" />
         </TouchableOpacity>
       </View>
 
       <View className="flex-row items-center justify-between mb-4">
-        <Text className="text-base font-bold text-[#252B25]">
+        <Text className="text-base font-bold text-[#252B25] dark:text-[#F0F3ED]">
           Your collection
         </Text>
 
-        <Text className="text-sm text-[#858B81]">
+        <Text className="text-sm text-[#858B81] dark:text-[#A7B1A5]">
           {habits.length} habits
         </Text>
       </View>
 
       {error ? (
-        <View className="p-3 mb-3 rounded-xl bg-red-50">
-          <Text className="text-sm text-red-700">{error}</Text>
+        <View className="p-3 mb-3 rounded-xl bg-red-50 dark:bg-[#3B2525]">
+          <Text className="text-sm text-red-700 dark:text-[#F2A7A0]">{error}</Text>
         </View>
       ) : null}
 
@@ -102,8 +102,8 @@ const AllHabitsScreen = () => {
             flexGrow: 1,
           }}
           ListEmptyComponent={
-            <View className="mt-10 items-center rounded-3xl border border-[#E9E9E1] bg-white px-7 py-10">
-              <View className="h-16 w-16 items-center justify-center rounded-full bg-[#EEF1E8]">
+            <View className="mt-10 items-center rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-7 py-10">
+              <View className="h-16 w-16 items-center justify-center rounded-full bg-[#EEF1E8] dark:bg-[#2B392E]">
                 <MaterialIcons
                   name="checklist"
                   size={34}
@@ -111,17 +111,17 @@ const AllHabitsScreen = () => {
                 />
               </View>
 
-              <Text className="mt-4 text-lg font-bold text-[#252B25]">
+              <Text className="mt-4 text-lg font-bold text-[#252B25] dark:text-[#F0F3ED]">
                 No habits yet
               </Text>
 
-              <Text className="mt-2 text-center text-sm leading-6 text-[#858B81]">
+              <Text className="mt-2 text-center text-sm leading-6 text-[#858B81] dark:text-[#A7B1A5]">
                 Create your first habit and start building a better routine.
               </Text>
 
               <TouchableOpacity
                 onPress={() => router.push("/habit/form")}
-                className="mt-5 rounded-2xl bg-[#526B55] px-5 py-3"
+                className="mt-5 rounded-2xl bg-[#526B55] dark:bg-[#3D5A43] px-5 py-3"
               >
                 <Text className="font-semibold text-white">
                   Create a habit

@@ -58,19 +58,19 @@ const EditNameScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0] px-5 pt-3">
+    <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712] px-5 pt-3">
       <View className="flex-row items-center mb-8">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="items-center justify-center w-10 h-10 mr-3 bg-white rounded-xl"
+          className="items-center justify-center w-10 h-10 mr-3 bg-white dark:bg-[#1D251F] rounded-xl"
         >
           <MaterialIcons name="arrow-back" size={22} color="#252B25" />
         </TouchableOpacity>
 
-        <Text className="text-2xl font-bold text-[#252B25]">Edit Name</Text>
+        <Text className="text-2xl font-bold text-[#252B25] dark:text-[#F0F3ED]">Edit Name</Text>
       </View>
 
-      <Text className="mb-2 text-sm font-semibold text-[#252B25]">
+      <Text className="mb-2 text-sm font-semibold text-[#252B25] dark:text-[#F0F3ED]">
         Display name
       </Text>
 
@@ -80,17 +80,17 @@ const EditNameScreen = () => {
         placeholder="Enter your name"
         placeholderTextColor="#A0A59C"
         autoCapitalize="words"
-        className="rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-base text-[#252B25]"
+        className="rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-base text-[#252B25] dark:text-[#F0F3ED]"
       />
 
-      <Text className="mt-2 text-xs text-[#858B81]">
+      <Text className="mt-2 text-xs text-[#858B81] dark:text-[#A7B1A5]">
         This name will appear on your profile.
       </Text>
 
       <TouchableOpacity
         onPress={handleSave}
         disabled={saving}
-        className="mt-7 items-center rounded-2xl bg-[#526B55] py-4"
+        className="mt-7 items-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43] py-4"
       >
         {saving ? (
           <ActivityIndicator color="white" />

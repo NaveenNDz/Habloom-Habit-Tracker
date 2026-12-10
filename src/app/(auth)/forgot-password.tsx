@@ -60,30 +60,30 @@ const ForgotPasswordScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0]">
+    <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712]">
       <View className="justify-center flex-1 px-6">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="items-center justify-center mb-10 bg-white h-11 w-11 rounded-xl"
+          className="items-center justify-center mb-10 bg-white dark:bg-[#1D251F] h-11 w-11 rounded-xl"
         >
           <MaterialIcons name="arrow-back" size={22} color="#252B25" />
         </TouchableOpacity>
 
-        <View className="mb-7 h-16 w-16 items-center justify-center rounded-2xl bg-[#526B55]">
+        <View className="mb-7 h-16 w-16 items-center justify-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43]">
           <MaterialIcons name="lock-reset" size={34} color="white" />
         </View>
 
-        <Text className="text-3xl font-bold text-[#252B25]">
+        <Text className="text-3xl font-bold text-[#252B25] dark:text-[#F0F3ED]">
           Forgot Password?
         </Text>
 
-        <Text className="mb-8 mt-3 text-sm leading-6 text-[#858B81]">
+        <Text className="mb-8 mt-3 text-sm leading-6 text-[#858B81] dark:text-[#A7B1A5]">
           Don't worry. Enter your registered email address and we'll send you
           instructions to reset your password.
         </Text>
 
-        <View className="rounded-[30px] border border-[#E9E9E1] bg-white p-6">
-          <Text className="mb-2 text-sm font-semibold text-[#526B55]">
+        <View className="rounded-[30px] border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-6">
+          <Text className="mb-2 text-sm font-semibold text-[#526B55] dark:text-[#A7C5A8]">
             Email address
           </Text>
 
@@ -96,18 +96,18 @@ const ForgotPasswordScreen = () => {
             autoCapitalize="none"
             autoCorrect={false}
             editable={!loading}
-            className="rounded-2xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-4 text-[#252B25]"
+            className="rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-[#FAFAF7] dark:bg-[#252F27] px-4 py-4 text-[#252B25] dark:text-[#F0F3ED]"
           />
 
           {error ? (
-            <View className="p-3 mt-4 rounded-xl bg-red-50">
-              <Text className="text-sm text-red-600">{error}</Text>
+            <View className="p-3 mt-4 rounded-xl bg-red-50 dark:bg-[#3B2525]">
+              <Text className="text-sm text-red-600 dark:text-[#F2A7A0]">{error}</Text>
             </View>
           ) : null}
 
           {success ? (
-            <View className="mt-4 rounded-xl bg-[#EEF1E8] p-3">
-              <Text className="text-sm leading-5 text-[#526B55]">
+            <View className="mt-4 rounded-xl bg-[#EEF1E8] dark:bg-[#2B392E] p-3">
+              <Text className="text-sm leading-5 text-[#526B55] dark:text-[#A7C5A8]">
                 A password reset link has been sent to your email. Please check
                 your inbox.
               </Text>
@@ -118,7 +118,7 @@ const ForgotPasswordScreen = () => {
             onPress={handleResetPassword}
             disabled={loading}
             activeOpacity={0.8}
-            className="mt-6 items-center rounded-2xl bg-[#526B55] py-4"
+            className="mt-6 items-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43] py-4"
           >
             {loading ? (
               <ActivityIndicator color="white" />
@@ -132,9 +132,9 @@ const ForgotPasswordScreen = () => {
           onPress={() => router.back()}
           className="items-center mt-7"
         >
-          <Text className="text-sm text-[#858B81]">
+          <Text className="text-sm text-[#858B81] dark:text-[#A7B1A5]">
             Remember your password?{" "}
-            <Text className="font-bold text-[#526B55]">Sign in</Text>
+            <Text className="font-bold text-[#526B55] dark:text-[#A7C5A8]">Sign in</Text>
           </Text>
         </TouchableOpacity>
       </View>

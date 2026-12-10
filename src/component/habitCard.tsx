@@ -17,7 +17,7 @@ const HabitCard = ({ habit, onToggle, onPress } : HabitCardProps) => {
     const streak = calculateStreak(habit.completedDates);
 
     return (
-    <View className="mb-3 flex-row items-center rounded-3xl border border-[#E9E9E1] bg-white p-4">
+    <View className="mb-3 flex-row items-center rounded-3xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] p-4">
 
       <TouchableOpacity
         onPress={() => onPress(habit.id)}
@@ -38,8 +38,8 @@ const HabitCard = ({ habit, onToggle, onPress } : HabitCardProps) => {
         <Text
           className={`text-base font-semibold ${
             completed
-              ? "text-[#858B81] line-through"
-              : "text-[#252B25]"
+              ? "text-[#858B81] dark:text-[#A7B1A5] line-through"
+              : "text-[#252B25] dark:text-[#F0F3ED]"
           }`}
         >
           {habit.title}
@@ -47,7 +47,7 @@ const HabitCard = ({ habit, onToggle, onPress } : HabitCardProps) => {
 
         <View className="flex-row items-center mt-1">
 
-          <Text className="text-xs text-[#858B81]">
+          <Text className="text-xs text-[#858B81] dark:text-[#A7B1A5]">
             {habit.category}
           </Text>
 
@@ -58,7 +58,7 @@ const HabitCard = ({ habit, onToggle, onPress } : HabitCardProps) => {
             style={{ marginLeft: 12 }}
           />
 
-          <Text className="ml-1 text-xs text-[#B8793D]">
+          <Text className="ml-1 text-xs text-[#B8793D] dark:text-[#D8A66F]">
             {streak} day streak
           </Text>
 
@@ -69,8 +69,8 @@ const HabitCard = ({ habit, onToggle, onPress } : HabitCardProps) => {
         onPress={() => onToggle(habit)}
         className={`h-10 w-10 items-center justify-center rounded-full border-2 ${
           completed
-            ? "border-[#526B55] bg-[#526B55]"
-            : "border-[#D7DDD2] bg-white"
+            ? "border-[#526B55] dark:border-[#86A88A] bg-[#526B55] dark:bg-[#3D5A43]"
+            : "border-[#D7DDD2] dark:border-[#536257] bg-white dark:bg-[#1D251F]"
         }`}
       >
         {completed ? (

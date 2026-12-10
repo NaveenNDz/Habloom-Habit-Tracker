@@ -6,18 +6,24 @@ import { Stack, useRouter, useSegments } from "expo-router";
 
 import { AuthProvider } from "@/context/authContext";
 import { LoaderProvider } from "@/context/loaderContext";
+import { ThemeProvider } from "@/context/themeContext";
 import { HabitProvider } from "@/context/habitContext";
+import { StatusBar } from "expo-status-bar";
+import { useColorScheme } from "nativewind";
+import { useTheme } from "@/context/themeContext";
 import { useAuth } from "@/hook/useAuth";
 import LoaderOverlay from "@/component/loaderOverlay";
 
 function RootNavigator() {
   const { user, authLoading } = useAuth();
+  const { colorScheme } = useColorScheme();
+  const { themeLoading } = useTheme();
 
   const router = useRouter();
   const segments = useSegments();
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || themeLoading) return;
 
     const inAuthScreen = segments[0] === "(auth)";
 
@@ -26,20 +32,29 @@ function RootNavigator() {
     } else if (user && inAuthScreen) {
       router.replace("/(tabs)/home");
     }
-  }, [user, authLoading, segments, router]);
+  }, [user, authLoading, themeLoading, segments, router]);
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  if (themeLoading) return null;
+
+  return (
+    <>
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false }} />
+    </>
+  );
 }
 
 export default function RootLayout() {
   return (
-    <LoaderProvider>
-      <AuthProvider>
-        <HabitProvider>
-          <RootNavigator />
-          <LoaderOverlay />
-        </HabitProvider>
-      </AuthProvider>
-    </LoaderProvider>
+    <ThemeProvider>
+      <LoaderProvider>
+        <AuthProvider>
+          <HabitProvider>
+            <RootNavigator />
+            <LoaderOverlay />
+          </HabitProvider>
+        </AuthProvider>
+      </LoaderProvider>
+    </ThemeProvider>
   );
 }

@@ -1,4 +1,3 @@
-
 import { auth } from "@/config/firebase";
 import { logout } from "@/service/authService";
 

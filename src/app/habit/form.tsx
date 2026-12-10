@@ -148,16 +148,16 @@ const HabitFormScreen = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F7F6F0]">
+    <SafeAreaView className="flex-1 bg-[#F7F6F0] dark:bg-[#121712]">
       <View className="flex-row items-center justify-between px-5 py-3">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="items-center justify-center w-10 h-10 bg-white rounded-full"
+          className="items-center justify-center w-10 h-10 bg-white dark:bg-[#1D251F] rounded-full"
         >
           <MaterialIcons name="arrow-back" size={22} color="#252B25" />
         </TouchableOpacity>
 
-        <Text className="text-lg font-bold text-[#252B25]">
+        <Text className="text-lg font-bold text-[#252B25] dark:text-[#F0F3ED]">
           {id ? "Edit habit" : "New habit"}
         </Text>
 
@@ -169,7 +169,7 @@ const HabitFormScreen = () => {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="mb-2 text-sm font-semibold text-[#526B55]">
+        <Text className="mb-2 text-sm font-semibold text-[#526B55] dark:text-[#A7C5A8]">
           Habit name *
         </Text>
 
@@ -179,10 +179,10 @@ const HabitFormScreen = () => {
           placeholder="e.g. Read for 20 minutes"
           placeholderTextColor="#A1A69D"
           maxLength={60}
-          className="mb-5 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-[#252B25]"
+          className="mb-5 rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-[#252B25] dark:text-[#F0F3ED]"
         />
 
-        <Text className="mb-2 text-sm font-semibold text-[#526B55]">
+        <Text className="mb-2 text-sm font-semibold text-[#526B55] dark:text-[#A7C5A8]">
           Description
         </Text>
 
@@ -194,10 +194,10 @@ const HabitFormScreen = () => {
           multiline
           numberOfLines={4}
           textAlignVertical="top"
-          className="mb-6 min-h-28 rounded-2xl border border-[#E9E9E1] bg-white px-4 py-4 text-[#252B25]"
+          className="mb-6 min-h-28 rounded-2xl border border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F] px-4 py-4 text-[#252B25] dark:text-[#F0F3ED]"
         />
 
-        <Text className="mb-3 text-sm font-semibold text-[#526B55]">
+        <Text className="mb-3 text-sm font-semibold text-[#526B55] dark:text-[#A7C5A8]">
           Choose a category
         </Text>
 
@@ -211,8 +211,8 @@ const HabitFormScreen = () => {
                 onPress={() => setCategory(item.name)}
                 className={`mb-3 mr-2 flex-row items-center rounded-xl border px-4 py-3 ${
                   selected
-                    ? "border-[#526B55] bg-[#E9EFE8]"
-                    : "border-[#E9E9E1] bg-white"
+                    ? "border-[#526B55] dark:border-[#86A88A] bg-[#E9EFE8] dark:bg-[#2B392E]"
+                    : "border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F]"
                 }`}
               >
                 <MaterialIcons
@@ -221,7 +221,7 @@ const HabitFormScreen = () => {
                   color={item.color}
                 />
 
-                <Text className="ml-2 text-sm font-medium text-[#252B25]">
+                <Text className="ml-2 text-sm font-medium text-[#252B25] dark:text-[#F0F3ED]">
                   {item.name}
                 </Text>
               </TouchableOpacity>
@@ -229,18 +229,18 @@ const HabitFormScreen = () => {
           })}
         </View>
 
-        <Text className="mb-2 text-xs font-medium text-[#858B81]">
+        <Text className="mb-2 text-xs font-medium text-[#858B81] dark:text-[#A7B1A5]">
           Reminder time
         </Text>
 
         <TouchableOpacity
           onPress={() => setShowTimePicker(true)}
           activeOpacity={0.8}
-          className="flex-row items-center justify-between rounded-xl border border-[#E9E9E1] bg-[#FAFAF7] px-4 py-4"
+          className="flex-row items-center justify-between rounded-xl border border-[#E9E9E1] dark:border-[#354238] bg-[#FAFAF7] dark:bg-[#252F27] px-4 py-4"
         >
           <View className="flex-row items-center">
             <MaterialIcons name="access-time" size={22} color="#526B55" />
-            <Text className="ml-3 text-base font-semibold text-[#252B25]">
+            <Text className="ml-3 text-base font-semibold text-[#252B25] dark:text-[#F0F3ED]">
               {formatDisplayTime(reminderTime)}
             </Text>
           </View>
@@ -270,11 +270,11 @@ const HabitFormScreen = () => {
           />
         )}
 
-        <Text className="mt-2 text-xs text-[#858B81]">
+        <Text className="mt-2 text-xs text-[#858B81] dark:text-[#A7B1A5]">
           Select your preferred reminder time.
         </Text>
 
-        <Text className="mb-3 text-sm font-semibold text-[#526B55]">
+        <Text className="mb-3 text-sm font-semibold text-[#526B55] dark:text-[#A7C5A8]">
           Repeat on
         </Text>
 
@@ -288,13 +288,13 @@ const HabitFormScreen = () => {
                 onPress={() => toggleDay(day)}
                 className={`mb-2 mr-2 rounded-xl border px-4 py-3 ${
                   selected
-                    ? "border-[#526B55] bg-[#E9EFE8]"
-                    : "border-[#E9E9E1] bg-white"
+                    ? "border-[#526B55] dark:border-[#86A88A] bg-[#E9EFE8] dark:bg-[#2B392E]"
+                    : "border-[#E9E9E1] dark:border-[#354238] bg-white dark:bg-[#1D251F]"
                 }`}
               >
                 <Text
                   className={`text-sm font-medium ${
-                    selected ? "text-[#526B55]" : "text-[#858B81]"
+                    selected ? "text-[#526B55] dark:text-[#A7C5A8]" : "text-[#858B81] dark:text-[#A7B1A5]"
                   }`}
                 >
                   {day.substring(0, 3)}
@@ -307,7 +307,7 @@ const HabitFormScreen = () => {
         <TouchableOpacity
           onPress={handleSave}
           disabled={saving}
-          className="mb-10 items-center rounded-2xl bg-[#526B55] py-4"
+          className="mb-10 items-center rounded-2xl bg-[#526B55] dark:bg-[#3D5A43] py-4"
         >
           <Text className="font-bold text-white">
             {saving ? "Please wait..." : id ? "Update habit" : "Create habit"}
