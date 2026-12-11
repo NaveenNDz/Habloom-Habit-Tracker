@@ -1,56 +1,297 @@
-# Welcome to your Expo app 👋
+# 🌱 Habloom – Habit Tracker App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Build better habits. Stay consistent. Grow every day.**
 
-## Get started
+Habloom is a mobile habit-tracking application built with **React Native, Expo, TypeScript, and Firebase**. It helps users create and manage daily habits, track their consistency, monitor personal progress, and build a more productive lifestyle.
 
-1. Install dependencies
+The application provides a clean interface, personalized theme settings, and scheduled reminders to help users stay on track with their goals.
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## ✨ Features
 
-   ```bash
-   npx expo start
-   ```
+### 🔐 Authentication
+- User registration and login with email and password.
+- Firebase Authentication integration.
+- Forgot password functionality.
+- Change password functionality.
+- Edit profile name.
+- Secure authentication state management.
 
-In the output, you'll find options to open the app in a
+### 📋 Habit Management
+- Create, view, update, and delete habits.
+- Organize habits by categories.
+- Add habit descriptions and customize icons and colors.
+- Select specific weekdays for each habit.
+- View all created habits.
+- Mark habits as completed.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 🔔 Habit Reminders
+- Schedule reminders for individual habits.
+- Select reminder times.
+- Configure reminders for specific weekdays.
+- Receive local notifications on your device.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 📊 Progress Tracking
+- Monitor daily habit completion.
+- Track current and best streaks.
+- View total habit check-ins.
+- Monitor weekly completion percentages.
+- Review individual habit progress.
 
-## Get a fresh project
+### 🎨 Theme Customization
+- Light mode.
+- Dark mode.
+- System mode.
+- Automatically follow the device's appearance settings.
+- Save theme preferences.
 
-When you're ready, run:
+### 👤 Profile Management
+- View account information.
+- Update profile name.
+- Change account password.
+- Set a profile picture.
+- Access all created habits.
 
-```bash
-npm run reset-project
+---
+
+## 🛠️ Tech Stack
+
+| Technology | Purpose |
+|---|---|
+| React Native | Mobile application development |
+| Expo | Development and build platform |
+| TypeScript | Type-safe application development |
+| Expo Router | File-based navigation |
+| NativeWind | Tailwind CSS styling for React Native |
+| Firebase Authentication | User authentication |
+| Cloud Firestore | Cloud database |
+| AsyncStorage | Local data persistence |
+| Expo Notifications | Local habit reminders |
+| Expo Image Picker | Profile image selection |
+| React Native DateTimePicker | Reminder time selection |
+
+---
+
+## 📁 Project Structure
+
+```text
+Habloom/
+│
+├── assets/
+│   └── images/
+│
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   ├── (tabs)/
+│   │   ├── habit/
+│   │   └── profile/
+│   │
+│   ├── component/
+│   │
+│   ├── config/
+│   │   └── firebase.ts
+│   │
+│   ├── context/
+│   │
+│   ├── hook/
+│   │
+│   ├── service/
+│   │
+│   ├── utils/
+│   │
+│   └── global.css/
+│
+├── app.json
+├── babel.config.js
+├── metro.config.js
+├── tailwind.config.js
+├── package.json
+├── tsconfig.json
+├── eas.json
+└── README.md
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## 🚀 Getting Started
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Follow these instructions to run Habloom locally.
 
-## Learn more
+### Prerequisites
 
-To learn more about developing your project with Expo, look at the following resources:
+Make sure you have installed:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [Node.js](https://nodejs.org/)
+- [Git](https://git-scm.com/)
+- [Visual Studio Code](https://code.visualstudio.com/)
+- An Expo account.
+- A Firebase account.
 
-## Join the community
+### 1. Clone the Repository
 
-Join our community of developers creating universal apps.
+```bash
+git clone https://github.com/NaveenNDz/Habloom-Habit-Tracker.git
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Navigate into the project directory:
+
+```bash
+cd Habloom
+```
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Firebase
+
+Habloom uses Firebase Authentication and Cloud Firestore.
+
+1. Open the [Firebase Console](https://console.firebase.google.com/).
+2. Create a Firebase project.
+3. Register a Firebase web application.
+4. Copy your Firebase configuration values.
+5. Enable **Email/Password** authentication.
+6. Create a Cloud Firestore database.
+
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project root directory.
+
+Add your Firebase configuration:
+
+```env
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_auth_domain
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_storage_bucket
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+```
+
+Replace the placeholder values with your actual Firebase configuration.
+
+**Important:** Never commit your `.env` file or private server credentials to GitHub.
+
+### 5. Configure Firestore Security Rules
+
+Open Firestore Database → Rules in the Firebase Console.
+
+Use rules that restrict each authenticated user to their own documents. For Habloom's current data structure, the following is a starting point:
+
+```javascript
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId} {
+      allow read, write:
+        if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /habits/{habitId} {
+      allow create:
+        if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+
+      allow read, delete:
+        if request.auth != null
+        && resource.data.userId == request.auth.uid;
+
+      allow update:
+        if request.auth != null
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid;
+    }
+  }
+}
+```
+
+These rules restrict access by authenticated user ID. Review and test them against your complete application requirements before deployment.
+
+### 6. Run the Application
+
+Start the Expo development server:
+
+```bash
+npx expo start
+```
+
+You can then:
+
+- Scan the QR code using Expo Go.
+- Press `a` to open an available Android emulator.
+- Press `w` to run the web version, where supported.
+
+---
+
+## 📦 Build Android APK
+
+Habloom uses Expo Application Services (EAS) to generate Android builds.
+
+Install EAS CLI:
+
+```bash
+npm install -g eas-cli
+```
+
+Log in to your Expo account:
+
+```bash
+eas login
+```
+
+Configure the project if it has not already been configured:
+
+```bash
+eas build:configure
+```
+
+Generate an Android APK using the preview profile:
+
+```bash
+eas build --platform android --profile preview
+```
+
+Once the build completes, download the generated APK from the Expo build page and install it on your Android device.
+
+---
+
+## 🔒 Data & Storage
+
+- Firebase Authentication manages user accounts.
+- Cloud Firestore stores user profiles and habit information.
+- AsyncStorage stores selected local application preferences.
+- Profile pictures are stored locally on the device in the current implementation.
+
+An internet connection is required for Firebase authentication and cloud database operations.
+
+---
+
+## 🎯 Project Goal
+
+Habloom was developed to explore practical mobile application development concepts, including authentication, cloud database integration, CRUD operations, state management, navigation, local notifications, and responsive user interface design.
+
+The goal is to provide a simple and effective tool that encourages users to develop positive habits through consistency and progress tracking.
+
+---
+
+## 👨‍💻 Author
+
+**Naveen Dhananjaya**
+
+Software Engineering Undergraduate
+
+---
+
+## 📄 License
+
+This project is developed for educational and personal learning purposes.
+
+If you plan to distribute or reuse this project, add an appropriate open-source license.
